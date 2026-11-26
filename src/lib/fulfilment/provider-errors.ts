@@ -26,6 +26,33 @@ export function isProviderUnavailableError(err: unknown): err is ProviderUnavail
   return err instanceof ProviderUnavailableError;
 }
 
+// OpenAI billing errors. The prepaid balance running out answers
+// 429 { code: "credit_balance_exhausted", type: "insufficient_quota" } (seen
+// 2026-11-26), so both fields are checked: a 429 is otherwise "rate limited, retry".
+const OPENAI_BILLING_CODES = new Set([
+  "insufficient_quota",
+  "credit_balance_exhausted",
+  "billing_hard_limit_reached",
+  "billing_not_active",
+]);
+
+/**
+ * Map an OpenAI HTTP error response onto a ProviderUnavailableError when no
+ * retry can fix it (billing, bad key); null for ordinary errors (rate limit, 5xx, 400).
+ */
+export function openAIUnavailableError(status: number, body: string, message: string): ProviderUnavailableError | null {
+  let error: { code?: unknown; type?: unknown } | undefined;
+  try {
+    error = (JSON.parse(body) as { error?: { code?: unknown; type?: unknown } }).error;
+  } catch {
+    /* non-JSON body */
+  }
+  const isBilling = [error?.code, error?.type].some((v) => typeof v === "string" && OPENAI_BILLING_CODES.has(v));
+  if (isBilling || status === 402) return new ProviderUnavailableError("openai", "out_of_credits", message, status);
+  if (status === 401 || status === 403) return new ProviderUnavailableError("openai", "auth", message, status);
+  return null;
+}
+
 const CREDIT_PATTERNS = [
   /no credits/i,
   /insufficient (?:credits|funds|balance)/i,

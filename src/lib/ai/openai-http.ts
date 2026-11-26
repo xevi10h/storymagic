@@ -10,6 +10,7 @@ import * as https from "node:https";
 import * as http from "node:http";
 import { z } from "zod";
 import { isNetworkError } from "./net-retry";
+import { openAIUnavailableError } from "@/lib/fulfilment/provider-errors";
 
 // ── Native HTTPS fetch ───────────────────────────────────────────────────────
 
@@ -346,6 +347,9 @@ class RetryableHttpError extends Error {}
 
 function httpError(status: number, text: string, model: string, label: string): Error {
   const msg = `${model} error (${status}) [${label}]: ${text.slice(0, 500)}`;
+  // Billing / bad key: no retry can fix it (the prepaid balance running out is a 429 too).
+  const unavailable = openAIUnavailableError(status, text, msg);
+  if (unavailable) return unavailable;
   return status === 429 || status >= 500 ? new RetryableHttpError(msg) : new Error(msg);
 }
 

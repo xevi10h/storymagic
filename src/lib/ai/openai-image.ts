@@ -15,7 +15,7 @@
 //     (50 images/min, 800k TPM). The images endpoint sends no x-ratelimit headers,
 //     so we cap in-flight calls per process and back off on 429.
 
-import { ProviderUnavailableError } from "@/lib/fulfilment/provider-errors";
+import { openAIUnavailableError, ProviderUnavailableError } from "@/lib/fulfilment/provider-errors";
 import { describeError, isNetworkError } from "./net-retry";
 
 const API_BASE = "https://api.openai.com/v1/images";
@@ -146,8 +146,6 @@ interface ApiErrorBody {
   error?: { message?: string; code?: string | null; type?: string | null };
 }
 
-const BILLING_CODES = new Set(["insufficient_quota", "billing_hard_limit_reached", "billing_not_active"]);
-
 class RetryableError extends Error {
   constructor(
     message: string,
@@ -169,9 +167,8 @@ function toError(status: number, body: string, retryAfter: string | null): Error
   const code = parsed.error?.code ?? parsed.error?.type ?? undefined;
   const message = `OpenAI images ${status}${code ? ` (${code})` : ""}: ${(parsed.error?.message ?? body).slice(0, 300)}`;
 
-  if (code && BILLING_CODES.has(code)) return new ProviderUnavailableError(PROVIDER, "out_of_credits", message, status);
-  if (status === 402) return new ProviderUnavailableError(PROVIDER, "out_of_credits", message, status);
-  if (status === 401 || status === 403) return new ProviderUnavailableError(PROVIDER, "auth", message, status);
+  const unavailable = openAIUnavailableError(status, body, message);
+  if (unavailable) return unavailable;
   if (status === 429 || status >= 500) {
     const seconds = Number(retryAfter);
     return new RetryableError(message, Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : undefined);

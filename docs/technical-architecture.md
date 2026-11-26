@@ -527,7 +527,7 @@ src/
 │   │   ├── logic.ts                      — Pure rules: Gelato transition ranking, tracking pick, excluded postcodes, backoff, resume selection, source gate
 │   │   ├── gelato-status.ts              — applyGelatoStatus: shared by the Gelato webhook and the hourly reconciliation
 │   │   ├── logic.check.mjs               — Runnable check: node --experimental-strip-types src/lib/fulfilment/logic.check.mjs
-│   │   ├── provider-errors.ts            — Typed ProviderUnavailableError + classifier (402/403/credits/locked)
+│   │   ├── provider-errors.ts            — Typed ProviderUnavailableError + classifiers (402/403/credits/locked; openAIUnavailableError reads OpenAI code+type)
 │   │   ├── alerts.ts                     — Deduped operator alerts (OPS_ALERT_EMAIL / GELATO_OWNER_EMAIL)
 │   │   ├── emails.ts                     — sendOrderEmailOnce (claims an orders.*_email_sent_at column)
 │   │   ├── payments.ts                   — recordPaidSession / recordExpiredSession / recordRefund (+ Gelato cancel)

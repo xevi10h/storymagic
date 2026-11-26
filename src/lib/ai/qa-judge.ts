@@ -27,6 +27,7 @@ import { openAIKey } from "./openai-image";
 import { estimateCostUsd } from "./openai-http";
 import { toServerFetchUrl } from "@/lib/storage/illustration-urls";
 import { describeError, fetchWithRetry, isNetworkError } from "./net-retry";
+import { isProviderUnavailableError, openAIUnavailableError, type ProviderUnavailableError } from "@/lib/fulfilment/provider-errors";
 
 export interface QAVerdict {
   sceneNumber: number;
@@ -183,6 +184,9 @@ async function callJson<T>(
       return parseJsonResponse<T>(message?.content ?? "", label);
     }
     lastErr = `${res.status} ${text.slice(0, 200)}`;
+    // Billing / bad key: retrying cannot help, and the caller must be able to say why.
+    const unavailable = openAIUnavailableError(res.status, text, `${label} failed: ${lastErr}`);
+    if (unavailable) throw unavailable;
     if (res.status !== 429 && res.status < 500) break;
     await new Promise((r) => setTimeout(r, 3_000 * (attempt + 1)));
   }
@@ -603,12 +607,15 @@ export async function judgeScenes(args: {
     const verdicts: QAVerdict[] = [];
     const queue = [...scenes];
     let failures = 0;
+    // First billing/auth error seen (an object: TS would narrow a `let` to null across the workers).
+    const seen: { unavailable: ProviderUnavailableError | null } = { unavailable: null };
     const worker = async () => {
       for (let scene = queue.shift(); scene; scene = queue.shift()) {
         try {
           verdicts.push(await judgeOne(key, sheetUris, scene, args.characters, meter));
         } catch (err) {
           failures++;
+          if (isProviderUnavailableError(err)) seen.unavailable ??= err;
           console.error(`[QA Judge] ${err instanceof Error ? err.message : String(err)}`);
         }
       }
@@ -616,7 +623,9 @@ export async function judgeScenes(args: {
     await Promise.all(Array.from({ length: Math.min(JUDGE_CONCURRENCY, scenes.length) }, worker));
     const costUsd = Math.round(meter.costUsd * 10000) / 10000;
     if (verdicts.length === 0 && scenes.length > 0) {
-      return { overallScore: 0, verdicts: [], scenesToRegenerate: [], iterationNumber, costUsd, skipped: true, skipReason: `all ${failures} scene reviews failed` };
+      // Name the cause (e.g. "OpenAI out_of_credits") so the operator alert says what to fix.
+      const cause = seen.unavailable ? ` (OpenAI ${seen.unavailable.kind}: ${seen.unavailable.message.slice(0, 300)})` : "";
+      return { overallScore: 0, verdicts: [], scenesToRegenerate: [], iterationNumber, costUsd, skipped: true, skipReason: `all ${failures} scene reviews failed${cause}` };
     }
     verdicts.sort((a, b) => a.sceneNumber - b.sceneNumber);
     const overallScore = Math.round((verdicts.reduce((s, v) => s + v.score, 0) / verdicts.length) * 10) / 10;
