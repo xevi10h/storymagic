@@ -382,6 +382,9 @@ async function runBook(tc: TestCase, userId: string) {
           async onQaSkipped(reason) {
             console.error(`QA SKIPPED: ${reason}`);
           },
+          async onQaIncomplete(notes) {
+            console.error(`QA INCOMPLETE: ${notes.join("; ")}`);
+          },
         },
       });
       cost += progress.costUsd;

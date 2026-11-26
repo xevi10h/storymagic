@@ -56,6 +56,8 @@ const scenes = [...images].map(([n, url]) => qaSceneFor(g.imagePlan, g, n, url, 
 console.log(`Judging ${scenes.length} images of story ${storyId}…`);
 const qa = await judgeScenes({ scenes, sheet, extraSheet, characters: qaCharacters(g.imagePlan), iterationNumber: 1 });
 if (qa.skipped) throw new Error(`QA skipped: ${qa.skipReason}`);
+if (qa.unavailable) console.log(`STOPPED EARLY (OpenAI ${qa.unavailable.kind}): only part of the book was judged`);
+for (const note of qa.incomplete ?? []) console.log(`Incomplete: ${note}`);
 
 const name = (n: number) => (n === 0 ? "cover" : n === -1 ? "hero" : n === -2 ? "map" : `scene ${n}`);
 for (const v of qa.verdicts) {

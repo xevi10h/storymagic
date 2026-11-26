@@ -360,8 +360,16 @@ function finalBookStore(ctx: RunContext, generated: ImageGeneratedText): FinalBo
         subject: `Paid book shipped WITHOUT illustration QA (story ${ctx.storyId})`,
         lines: [
           `Reason: ${reason}`,
-          "Fix the cause above (OpenAI out_of_credits = top up the OpenAI balance, it also blocks previews and new books; otherwise check OPENAI_API_KEY / QA_JUDGE_MODEL), then review the book's images manually.",
+          "Billing/key errors no longer reach this alert (the book is held and retried instead). Fix the cause above, then review the book's images manually.",
         ],
+        dedupeSeconds: 24 * 3600,
+      });
+    },
+    async onQaIncomplete(notes) {
+      await alertOperator(ctx.supabase, {
+        key: `qa-incomplete:${ctx.storyId}`,
+        subject: `Paid book shipped with PARTIAL illustration QA (story ${ctx.storyId})`,
+        lines: [...notes.slice(0, 20), "These images were not fully checked: review them manually."],
         dedupeSeconds: 24 * 3600,
       });
     },

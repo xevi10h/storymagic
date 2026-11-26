@@ -27,7 +27,7 @@ import { openAIKey } from "./openai-image";
 import { estimateCostUsd } from "./openai-http";
 import { toServerFetchUrl } from "@/lib/storage/illustration-urls";
 import { describeError, fetchWithRetry, isNetworkError } from "./net-retry";
-import { isProviderUnavailableError, openAIUnavailableError, type ProviderUnavailableError } from "@/lib/fulfilment/provider-errors";
+import { isProviderUnavailableError, openAIUnavailableError, ProviderUnavailableError } from "@/lib/fulfilment/provider-errors";
 
 export interface QAVerdict {
   sceneNumber: number;
@@ -56,6 +56,14 @@ export interface QAResult {
   /** True when the judge could not run → the book ships UNREVIEWED (callers must log loudly). */
   skipped?: boolean;
   skipReason?: string;
+  /**
+   * OpenAI billing / key error during this call (credit ran out before or in the
+   * middle of the QA). `verdicts` holds what was judged before it; the caller
+   * must checkpoint them and then HOLD the book (throw this), never ship it.
+   */
+  unavailable?: ProviderUnavailableError;
+  /** Images reviewed only in part or not at all for other reasons (e.g. "scene 4: anatomy check failed: …"). */
+  incomplete?: string[];
 }
 
 export interface QAScene {
@@ -537,15 +545,19 @@ function isBorderlineFail(v: ArtDirection): boolean {
   return failsQa(v) && !v.hardFail && v.issues.length === 0 && v.consistencyScore === CONSISTENCY_THRESHOLD - 1;
 }
 
-async function judgeOne(key: string, sheetUris: string[], scene: QAScene, characters: string, meter: Meter): Promise<QAVerdict> {
+async function judgeOne(key: string, sheetUris: string[], scene: QAScene, characters: string, meter: Meter, incomplete: string[]): Promise<QAVerdict> {
   const label = `QA scene ${scene.sceneNumber}`;
   const buf = await loadImage(scene.imageUrl);
   const imageUri = await toDataUri(buf);
   const [first, anatomy] = await Promise.all([
     extractClaims(key, scene, characters, label, meter).then((claims) => artDirection(key, sheetUris, imageUri, scene, claims, characters, label, meter)),
-    // An anatomy inspection that cannot run leaves the main verdict standing.
+    // An anatomy inspection that cannot run leaves the main verdict standing but is
+    // reported (incomplete → operator alert); a billing/key error holds the book.
     inspectAnatomy(key, buf, imageUri, label, meter).catch((err: unknown) => {
-      console.error(`[QA Judge] ${label} anatomy check skipped: ${err instanceof Error ? err.message : String(err)}`);
+      if (isProviderUnavailableError(err)) throw err;
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[QA Judge] ${label} anatomy check skipped: ${message}`);
+      incomplete.push(`${label}: anatomy check failed (${message.slice(0, 200)})`);
       return [] as AnatomyFinding[];
     }),
   ]);
@@ -554,6 +566,7 @@ async function judgeOne(key: string, sheetUris: string[], scene: QAScene, charac
     const second = await extractClaims(key, scene, characters, label, meter)
       .then((claims) => artDirection(key, sheetUris, imageUri, scene, claims, characters, `${label} second opinion`, meter))
       .catch((err: unknown) => {
+        if (isProviderUnavailableError(err)) throw err;
         console.error(`[QA Judge] ${label} second opinion failed (${err instanceof Error ? err.message : String(err)}) — first verdict stands`);
         return null;
       });
@@ -582,7 +595,10 @@ export function failsQa(v: Pick<QAVerdict, "hardFail" | "score" | "consistencySc
 /**
  * Judge every scene. Never throws: if the judge cannot run at all, returns
  * `skipped: true` with the reason (callers log it as a loud warning). A scene
- * whose individual review failed is left out of `verdicts` (not regenerated).
+ * whose individual review failed is left out of `verdicts` (not regenerated)
+ * and listed in `incomplete`. A billing/key error (out of credits, bad key) is
+ * returned as `unavailable`, with the verdicts judged before it: the paid
+ * pipeline holds the book on it instead of shipping it unreviewed.
  */
 export async function judgeScenes(args: {
   scenes: QAScene[];
@@ -598,7 +614,10 @@ export async function judgeScenes(args: {
     return { overallScore: 10, verdicts: [], scenesToRegenerate: [], iterationNumber, skipped: true, skipReason: "MOCK_MODE" };
   }
   const key = openAIKey();
-  if (!key) return { overallScore: 0, verdicts: [], scenesToRegenerate: [], iterationNumber, skipped: true, skipReason: "OPENAI_API_KEY missing" };
+  if (!key) {
+    const unavailable = new ProviderUnavailableError("openai", "misconfigured", "OPENAI_API_KEY is not configured (QA judge)");
+    return { overallScore: 0, verdicts: [], scenesToRegenerate: [], iterationNumber, skipped: true, skipReason: unavailable.message, unavailable };
+  }
 
   const started = Date.now();
   const meter: Meter = { costUsd: 0 };
@@ -607,16 +626,20 @@ export async function judgeScenes(args: {
     const verdicts: QAVerdict[] = [];
     const queue = [...scenes];
     let failures = 0;
+    const incomplete: string[] = [];
     // First billing/auth error seen (an object: TS would narrow a `let` to null across the workers).
     const seen: { unavailable: ProviderUnavailableError | null } = { unavailable: null };
     const worker = async () => {
-      for (let scene = queue.shift(); scene; scene = queue.shift()) {
+      // After a billing/key error every further call fails the same way: stop taking scenes.
+      for (let scene = queue.shift(); scene && !seen.unavailable; scene = queue.shift()) {
         try {
-          verdicts.push(await judgeOne(key, sheetUris, scene, args.characters, meter));
+          verdicts.push(await judgeOne(key, sheetUris, scene, args.characters, meter, incomplete));
         } catch (err) {
           failures++;
+          const message = err instanceof Error ? err.message : String(err);
           if (isProviderUnavailableError(err)) seen.unavailable ??= err;
-          console.error(`[QA Judge] ${err instanceof Error ? err.message : String(err)}`);
+          else incomplete.push(`QA scene ${scene.sceneNumber}: review failed (${message.slice(0, 200)})`);
+          console.error(`[QA Judge] ${message}`);
         }
       }
     };
@@ -625,7 +648,16 @@ export async function judgeScenes(args: {
     if (verdicts.length === 0 && scenes.length > 0) {
       // Name the cause (e.g. "OpenAI out_of_credits") so the operator alert says what to fix.
       const cause = seen.unavailable ? ` (OpenAI ${seen.unavailable.kind}: ${seen.unavailable.message.slice(0, 300)})` : "";
-      return { overallScore: 0, verdicts: [], scenesToRegenerate: [], iterationNumber, costUsd, skipped: true, skipReason: `all ${failures} scene reviews failed${cause}` };
+      return {
+        overallScore: 0,
+        verdicts: [],
+        scenesToRegenerate: [],
+        iterationNumber,
+        costUsd,
+        skipped: true,
+        skipReason: `all ${failures} scene reviews failed${cause}`,
+        unavailable: seen.unavailable ?? undefined,
+      };
     }
     verdicts.sort((a, b) => a.sceneNumber - b.sceneNumber);
     const overallScore = Math.round((verdicts.reduce((s, v) => s + v.score, 0) / verdicts.length) * 10) / 10;
@@ -633,9 +665,26 @@ export async function judgeScenes(args: {
     console.log(
       `[QA Judge] ${judgeModel()}+${anatomyModel()} pass ${iterationNumber}: ${verdicts.length}/${scenes.length} reviewed in ${((Date.now() - started) / 1000).toFixed(0)}s, $${costUsd.toFixed(3)} — overall ${overallScore}/10, regenerate [${scenesToRegenerate.join(", ")}]`,
     );
-    return { overallScore, verdicts, scenesToRegenerate, iterationNumber, costUsd };
+    return {
+      overallScore,
+      verdicts,
+      scenesToRegenerate,
+      iterationNumber,
+      costUsd,
+      ...(seen.unavailable ? { unavailable: seen.unavailable } : {}),
+      ...(incomplete.length ? { incomplete } : {}),
+    };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
-    return { overallScore: 0, verdicts: [], scenesToRegenerate: [], iterationNumber, costUsd: meter.costUsd, skipped: true, skipReason: reason };
+    return {
+      overallScore: 0,
+      verdicts: [],
+      scenesToRegenerate: [],
+      iterationNumber,
+      costUsd: meter.costUsd,
+      skipped: true,
+      skipReason: reason,
+      ...(isProviderUnavailableError(err) ? { unavailable: err } : {}),
+    };
   }
 }

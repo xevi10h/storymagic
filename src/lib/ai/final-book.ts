@@ -74,8 +74,10 @@ export interface FinalBookStore {
   saveCover(url: string, assets: BookImageAssets): Promise<void>;
   saveQaPass(pass: number): Promise<void>;
   saveQaDone(result: QAResult | null): Promise<void>;
-  /** QA could not run — the book ships unreviewed (operator alert). */
+  /** QA could not run (not a billing/key error) — the book ships unreviewed (operator alert). */
   onQaSkipped(reason: string): Promise<void>;
+  /** Some images were reviewed only in part or not at all — the book ships (operator alert). */
+  onQaIncomplete(notes: string[]): Promise<void>;
 }
 
 export interface FinalBookProgress {
@@ -359,6 +361,8 @@ async function runQa(ctx: Ctx, progress: FinalBookProgress): Promise<boolean> {
   if (state.qaDone) return true;
   const refs = ctx.refs as SheetRefs;
   const shots = [...state.plan.shots.map((s) => s.sceneNumber), COVER, HERO_SHOT, MAP_SHOT];
+  // Images reviewed only in part (e.g. the anatomy check failed): reported once QA is done.
+  const incomplete: string[] = [];
   // Every verdict is checkpointed in imageAssets.qaVerdicts together with the URL
   // it judged, so only images WITHOUT a verdict for their current URL are judged:
   // all of them the first time, then the repaired ones. A resumed run (the
@@ -378,20 +382,29 @@ async function runQa(ctx: Ctx, progress: FinalBookProgress): Promise<boolean> {
         iterationNumber: state.qaPass + 1,
       });
       ctx.costUsd += qa.costUsd ?? 0;
+      if (qa.verdicts.length > 0) {
+        const judgedAt = new Date().toISOString();
+        const stored = { ...(state.assets.qaVerdicts ?? {}) };
+        for (const v of qa.verdicts) {
+          const url = scenes.find((s) => s.sceneNumber === v.sceneNumber)?.imageUrl;
+          if (url) stored[String(v.sceneNumber)] = { ...v, url, judgedAt };
+        }
+        state.assets = { ...state.assets, qaVerdicts: stored };
+        await saveAssets(ctx);
+      }
+      // Billing / key error (also mid-QA): HOLD the book. The pipeline's outage path
+      // alerts and retries every 15 min; the verdicts saved above are not re-bought.
+      if (qa.unavailable) {
+        console.error(`[Final images] QA HELD for story ${state.storyId}: ${qa.unavailable.message.slice(0, 300)}`);
+        throw qa.unavailable;
+      }
       if (qa.skipped) {
         progress.qa = qa;
         console.error(`[Final images] ⚠️ QA SKIPPED for story ${state.storyId} (${qa.skipReason}) — book ships UNREVIEWED`);
         await ctx.store.onQaSkipped(qa.skipReason ?? "unknown");
         break;
       }
-      const judgedAt = new Date().toISOString();
-      const stored = { ...(state.assets.qaVerdicts ?? {}) };
-      for (const v of qa.verdicts) {
-        const url = scenes.find((s) => s.sceneNumber === v.sceneNumber)?.imageUrl;
-        if (url) stored[String(v.sceneNumber)] = { ...v, url, judgedAt };
-      }
-      state.assets = { ...state.assets, qaVerdicts: stored };
-      await saveAssets(ctx);
+      incomplete.push(...(qa.incomplete ?? []));
     }
 
     // Images whose individual review failed have no verdict: they are not repaired (never blocks the book).
@@ -434,5 +447,6 @@ async function runQa(ctx: Ctx, progress: FinalBookProgress): Promise<boolean> {
 
   state.qaDone = true;
   await ctx.store.saveQaDone(progress.qa);
+  if (incomplete.length > 0) await ctx.store.onQaIncomplete(incomplete);
   return true;
 }
