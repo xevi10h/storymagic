@@ -32,7 +32,8 @@ Short sentences. Verbs first. Promise only what the product does.
 | Do | Don't |
 |---|---|
 | **¿Cómo se llama?** | Introduce el nombre del protagonista |
-| Su nombre irá en la portada y en cada página del cuento. | Personalización avanzada con IA |
+| Su nombre irá en la portada y en toda la historia. | Personalización avanzada con IA |
+| Su nombre en la portada y en toda la historia (sale en 9-11 de las 12 escenas) | Su nombre en cada página |
 | Elige su mundo y decide los tres capítulos. Cada elección cambia la historia. | Descubre infinitas posibilidades mágicas ✨ |
 | ¡Listo! La aventura ya está trazada. Ahora, a pintar su libro. | ¡Increíble! ¡Tu obra maestra está en camino! |
 | Crear su libro · Lo quiero · Ver su libro | Enviar · Continuar al siguiente paso |
