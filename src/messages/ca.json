@@ -31,7 +31,7 @@
         ],
         "benefitsHeading": "Per què aquest any, per Reis",
         "benefits": [
-          "El seu nom i la seva cara a cada pàgina, no un nom enganxat",
+          "El seu nom i la seva cara a tota la història, no un nom enganxat",
           "Veus la portada i les primeres escenes abans de pagar",
           "Demana'l fins al {reyesDate} perquè arribi abans de Reis"
         ],
@@ -304,7 +304,7 @@
         ],
         "faq": {
           "q1": "Surt el seu nom a tot el llibre?",
-          "a1": "Sí, a la portada i a cada pàgina de la història, i les {scenes} escenes el mostren amb els trets que hagis triat.",
+          "a1": "Sí, a la portada i a tota la història, i les {scenes} escenes el mostren amb els trets que hagis triat.",
           "q2": "Funciona amb noms catalans o poc habituals?",
           "a2": "Sí. Escrius el nom tal com és, amb accents, ç o l·l, i el conte el fa servir tal qual.",
           "q3": "El puc tenir el mateix dia del sant?",
@@ -367,9 +367,9 @@
     "ages": {
       "2-4": {
         "metaTitle": "Conte personalitzat de 2 a 4 anys | Meapica",
-        "metaDescription": "Els primers llibres del teu fill, amb el seu nom i la seva cara a cada pàgina. Desperta l'amor per la lectura des dels 2 anys. Edició única.",
+        "metaDescription": "Els primers llibres del teu fill, amb el seu nom i la seva cara a tota la història. Desperta l'amor per la lectura des dels 2 anys. Edició única.",
         "h1": "Contes personalitzats per a nens de 2 a 4 anys",
-        "heroIntro": "Els primers llibres marquen per sempre. Veure el propi nom i la pròpia cara a cada pàgina és la guspira que desperta l'amor per la lectura des de ben petits.",
+        "heroIntro": "Els primers llibres marquen per sempre. Veure el propi nom i la pròpia cara a tota la història és la guspira que desperta l'amor per la lectura des de ben petits.",
         "bodyHeading": "El primer llibre que sent seu de debò",
         "bodyParagraphs": [
           "A aquesta edat, els nens encara no llegeixen, però reconeixen. Reconeixen el seu nom quan el dius, reconeixen una cara semblant a la seva i s'il·luminen quan entenen que aquell personatge són ells. Un conte personalitzat aprofita aquesta guspira primerenca per associar els llibres amb una emoció bona, la base de tot lector futur.",
@@ -629,7 +629,7 @@
         "title": "Contes personalitzats per regalar per Nadal i Reis",
         "intro": "Un llibre amb el seu nom a la portada, sota l'arbre, al costat del tió o entre les sabates el matí de Reis. Aquestes són les dates perquè el llibre imprès arribi a temps.",
         "christmasTitle": "Conte personalitzat de Nadal",
-        "christmasText": "Per obrir la nit de Nadal, amb el seu nom i la seva cara a cada pàgina.",
+        "christmasText": "Per obrir la nit de Nadal, amb el seu nom i la seva cara a tota la història.",
         "reyesTitle": "Conte personalitzat de Reis",
         "reyesText": "Amb l'edició especial de Reis «{title}», només aquesta campanya.",
         "reyesTextEvergreen": "El regal que trobarà entre les sabates el matí del 6 de gener.",
@@ -640,7 +640,7 @@
       "whatIs": {
         "title": "Què és un conte personalitzat?",
         "paragraphs": [
-          "Els contes personalitzats són llibres il·lustrats on el teu fill és el protagonista. El seu nom surt a la portada i a cada pàgina, i el personatge es pinta a partir de com és (pell, cabell, ulls, ulleres, pigues) perquè s'hi assembli.",
+          "Els contes personalitzats són llibres il·lustrats on el teu fill és el protagonista. El seu nom surt a la portada i a tota la història, i el personatge es pinta a partir de com és (pell, cabell, ulls, ulleres, pigues) perquè s'hi assembli.",
           "A Meapica la història no és una plantilla amb un forat per al nom. Tu tries el món i els tres capítols, i el text s'escriu per a la seva edat, de {ageMin} a {ageMax} anys: frases curtes i lletra grossa per als petits, més trama per als que ja llegeixen sols. Fes un cop d'ull als <ages>contes per edat</ages> per trobar el que li escau.",
           "I s'escriu directament en català, amb l'article davant del nom (en Pol, la Martina), sense passar pel traductor. T'ho expliquem a <catalan>contes personalitzats en català</catalan>.",
           "Els nostres contes personalitzats per a nens s'imprimeixen en {size} × {size} cm, amb {pages} pàgines i {scenes} escenes pintades a l'aquarel·la. Abans de pagar veus la portada amb el seu nom, el seu retrat i les primeres escenes del seu conte."
@@ -672,7 +672,7 @@
           {
             "heading": "De 5 a 7 anys: els primers lectors",
             "paragraphs": [
-              "És l'edat en què comencen a desxifrar paraules. Veure el seu nom escrit a cada pàgina ajuda molt: el reconeixen d'entrada i això els anima a seguir llegint. Les històries tenen més trama i més diàleg, però encara funcionen millor llegides junts.",
+              "És l'edat en què comencen a desxifrar paraules. Veure el seu nom escrit a tota la història ajuda molt: el reconeixen d'entrada i això els anima a seguir llegint. Les històries tenen més trama i més diàleg, però encara funcionen millor llegides junts.",
               "Hi encaixen La Terra dels Dinosaures i Safari a la Sabana (4-7), La Gran Aventura Espacial i Pirates del Mar (5-8) i, a partir dels 6, El Castell dels Somnis.",
               "Als 5 i 6 anys cada pàgina té entre 36 i 50 paraules, i a partir dels 7, entre 72 i 95, amb la lletra una mica més petita a mesura que llegeix millor."
             ]
@@ -790,7 +790,7 @@
     "steps": {
       "name": {
         "title": "Escriu el seu nom",
-        "text": "Apareix a la portada a l'instant. I a cada pàgina del conte."
+        "text": "Apareix a la portada a l'instant. I a tota la història."
       },
       "look": {
         "title": "Tria com és",
@@ -829,7 +829,7 @@
       },
       "bedtime": {
         "kicker": "Cada nit",
-        "text": "«Un altre cop». I li tornes a llegir, perquè en aquest conte hi surt el seu nom a cada pàgina.",
+        "text": "«Un altre cop». I li tornes a llegir, perquè el seu nom és a la portada i a tota la història.",
         "textWithName": "«Un altre cop». I li tornes a llegir, perquè en aquest conte l'aventura la viu {name}.",
         "alt": "Il·lustració a l'aquarel·la: de nit, a la llum del llum de tauleta, un nen somriu amb el seu conte obert al llit mentre un adult l'acompanya"
       },
@@ -924,7 +924,7 @@
     "points": {
       "written": {
         "title": "Escrit per a la seva edat",
-        "text": "El seu nom a cada pàgina i frases a la seva mida, de {ageMin} a {ageMax} anys."
+        "text": "El seu nom a tota la història i frases a la seva mida, de {ageMin} a {ageMax} anys."
       },
       "painted": {
         "title": "Pintat escena a escena",
@@ -1316,7 +1316,7 @@
     },
     "name": {
       "title": "Com es diu?",
-      "subtitle": "El seu nom anirà a la portada i a cada pàgina del conte.",
+      "subtitle": "El seu nom anirà a la portada i a tota la història.",
       "nameLabel": "Nom del nen o la nena",
       "namePlaceholder": "Escriu el seu nom",
       "ageLabel": "Edat",
@@ -3211,7 +3211,7 @@
       "Les dates límit ja porten aquest marge. Si demanes un llibre imprès fins a la seva data límit i no arriba a temps a la Península o les Balears, et tornem els diners. Si els terminis del transportista canvien, actualitzem aquesta pàgina."
     ],
     "lateHeading": "Se t'ha passat la data?",
-    "lateText": "El conte en PDF és el mateix llibre: les mateixes il·lustracions i el seu nom a cada pàgina. T'arriba per correu després del pagament, així que arriba a temps per Nadal i per Reis encara que el demanis el mateix dia. Pots imprimir-lo a casa o en una copisteria, o llegir-lo junts a la tauleta.",
+    "lateText": "El conte en PDF és el mateix llibre: les mateixes il·lustracions i el seu nom a tota la història. T'arriba per correu després del pagament, així que arriba a temps per Nadal i per Reis encara que el demanis el mateix dia. Pots imprimir-lo a casa o en una copisteria, o llegir-lo junts a la tauleta.",
     "faqHeading": "Preguntes freqüents",
     "faq": {
       "reyesQ": "Fins quan puc demanar un conte personalitzat per Reis?",
@@ -3851,11 +3851,11 @@
     },
     "book": {
       "kicker": "Després del 24",
-      "heading": "I l'aventura sencera, amb {name} a cada pàgina",
-      "headingNoName": "I l'aventura sencera, amb el seu nom a cada pàgina",
+      "heading": "I l'aventura sencera, amb {name} de protagonista",
+      "headingNoName": "I l'aventura sencera, amb el seu nom a tota la història",
       "text": "Tria el seu món i els seus tres capítols. {pages} pàgines pintades a l'aquarel·la, imprès i a casa teva. El veus abans de pagar.",
-      "mobileHeading": "El conte sencer, amb {name} a cada pàgina",
-      "mobileHeadingNoName": "El conte sencer, amb el seu nom a cada pàgina",
+      "mobileHeading": "El conte sencer, amb {name} de protagonista",
+      "mobileHeadingNoName": "El conte sencer, amb el seu nom a tota la història",
       "mobileText": "{pages} pàgines pintades a l'aquarel·la. Tu tries la seva aventura i el veus abans de pagar.",
       "cta": "Crear el llibre {deName}",
       "ctaNoName": "Crear el seu llibre",

@@ -25,13 +25,13 @@
         },
         "bodyHeading": "Por qué un cuento personalizado es el mejor regalo de Reyes",
         "bodyParagraphs": [
-          "Los juguetes de Reyes duran lo que dura enero. Un cuento con su nombre en la portada y en cada página se queda en la estantería, se relee cada noche y, con los años, cuenta quién era de pequeño.",
+          "Los juguetes de Reyes duran lo que dura enero. Un cuento con su nombre en la portada y en toda la historia se queda en la estantería, se relee cada noche y, con los años, cuenta quién era de pequeño.",
           "Rompe el papel, ve su nombre y busca su cara en el primer dibujo. Después llega el «otra vez», y se lo vuelves a leer, porque la aventura la vive él o ella.",
           "Tú eliges el mundo (dinosaurios, espacio, piratas, un castillo, un safari…) y decides los tres capítulos. La dedicatoria la escribes tú, y puedes firmarla como Melchor, Gaspar y Baltasar."
         ],
         "benefitsHeading": "Lo que encontrará el 6 de enero",
         "benefits": [
-          "Su nombre en la portada y en cada página",
+          "Su nombre en la portada y en toda la historia",
           "Su cara pintada en acuarela en cada escena",
           "Una dedicatoria que puedes firmar como los Reyes Magos"
         ],
@@ -292,7 +292,7 @@
         ],
         "faq": {
           "q1": "¿Su nombre sale en todo el libro?",
-          "a1": "Sí: en la portada y en cada página de la historia. Por eso es un regalo tan propio del día de su santo.",
+          "a1": "Sí: en la portada y en toda la historia. Por eso es un regalo tan propio del día de su santo.",
           "q2": "¿Llega a tiempo para su santo?",
           "a2": "Tarda {minDays}-{maxDays} días laborables en llegar, con el envío gratis a España peninsular y Baleares. Si el día ya está encima, el PDF te llega por correo tras el pago, normalmente en menos de una hora.",
           "q3": "¿En qué idiomas puedo pedirlo?",
@@ -332,12 +332,12 @@
         "bodyHeading": "El libro que le espera en la estantería",
         "bodyParagraphs": [
           "El primer cumpleaños se celebra una vez. Un libro con su nombre es un regalo que no se rompe ni se queda pequeño: hoy va a la estantería y, a partir de los 2 años, se convierte en el cuento que te pide cada noche.",
-          "Nuestras historias están escritas para niños de 2 años en adelante, no para bebés. Para empezar, elige un mundo de 2 a 5 años, como El Bosque Mágico o El País de los Dulces: frases cortas, escenas sencillas y su nombre en cada página.",
+          "Nuestras historias están escritas para niños de 2 años en adelante, no para bebés. Para empezar, elige un mundo de 2 a 5 años, como El Bosque Mágico o El País de los Dulces: frases cortas, escenas sencillas y su nombre en toda la historia.",
           "Escribe la dedicatoria pensando en quién es hoy: lo que le hace reír, cómo te mira, lo que pesa en brazos. La leeréis juntos dentro de poco y volverá a leerla de mayor."
         ],
         "benefitsHeading": "Por qué emociona",
         "benefits": [
-          "Su nombre en la portada y en cada página",
+          "Su nombre en la portada y en toda la historia",
           "Una dedicatoria de su primer año, impresa",
           "Para leer juntos a partir de los 2 años"
         ],
@@ -354,7 +354,7 @@
     "ages": {
       "2-4": {
         "metaTitle": "Cuento personalizado para 2, 3 y 4 años",
-        "metaDescription": "Sus primeros libros: escenas sencillas y su propio nombre y rostro en cada página despiertan el amor por la lectura. Crea su primer cuento.",
+        "metaDescription": "Sus primeros libros: escenas sencillas y su propio nombre y rostro en toda la historia despiertan el amor por la lectura. Crea su primer cuento.",
         "h1": "Cuento personalizado para niños de 2 a 4 años",
         "heroIntro": "A esta edad, los primeros libros marcan para siempre. Imagina su cara al reconocerse a sí mismo entre las páginas de su propio cuento.",
         "bodyHeading": "Por qué un cuento personalizado para niños de 2 a 4 años",
@@ -366,13 +366,13 @@
         "benefits": [
           "Reconocerse despierta el amor por la lectura",
           "Escenas claras, ideales para leer en voz alta",
-          "Su nombre y su rostro en cada página"
+          "Su nombre y su rostro en toda la historia"
         ],
         "faq": {
           "q1": "¿Qué cuentos hay para 2, 3 y 4 años?",
           "a1": "El Chef Más Pequeño (2 a 4 años), El Bosque Mágico y El País de los Dulces (2 a 5) y, desde los 4, La Tierra de los Dinosaurios y Safari en la Sabana (4 a 7).",
           "q2": "¿No es mucho texto para un niño de 2 años?",
-          "a2": "Los mundos para los más pequeños tienen frases cortas y escenas sencillas, pensadas para leer en voz alta. Ver su nombre y su cara en cada página hace que quiera escucharlo otra vez.",
+          "a2": "Los mundos para los más pequeños tienen frases cortas y escenas sencillas, pensadas para leer en voz alta. Ver su nombre y su cara en toda la historia hace que quiera escucharlo otra vez.",
           "q3": "¿Aguanta las manos de un niño pequeño?",
           "a3": "La tapa dura ({hardcover} IVA incluido) es la más resistente, con laminado mate y papel de {paper} g. La tapa blanda ({softcover} IVA incluido) es más ligera."
         }
@@ -397,7 +397,7 @@
           "q1": "¿Qué cuentos hay para 5, 6 y 7 años?",
           "a1": "La Gran Aventura Espacial y Piratas del Mar (5 a 8 años), La Tierra de los Dinosaurios y Safari en la Sabana (4 a 7) y El Castillo de los Sueños (6 a 10).",
           "q2": "¿Le ayuda a empezar a leer solo?",
-          "a2": "Ver su nombre escrito en cada página es un buen motivo para intentarlo. El texto está escrito para su edad, para leerlo juntos o a solas.",
+          "a2": "Ver su nombre escrito en toda la historia es un buen motivo para intentarlo. El texto está escrito para su edad, para leerlo juntos o a solas.",
           "q3": "¿Qué decido yo en la historia?",
           "a3": "Eliges el mundo y los tres capítulos: a quién se encuentra, quién le acompaña y cómo supera el reto final. Cada elección cambia el cuento."
         }
@@ -616,7 +616,7 @@
         "title": "Cuentos personalizados para regalar en Navidad y Reyes",
         "intro": "Un libro con su nombre en la portada, debajo del árbol o junto a los zapatos la mañana de Reyes. Estas son las fechas para que el libro impreso llegue a tiempo.",
         "christmasTitle": "Cuento personalizado de Navidad",
-        "christmasText": "Para abrir en Nochebuena, con su nombre y su cara en cada página.",
+        "christmasText": "Para abrir en Nochebuena, con su nombre y su cara en toda la historia.",
         "reyesTitle": "Cuento personalizado de Reyes Magos",
         "reyesText": "Con la edición especial de Reyes «{title}», solo esta campaña.",
         "reyesTextEvergreen": "El regalo que encontrará junto a los zapatos la mañana del 6 de enero.",
@@ -627,7 +627,7 @@
       "whatIs": {
         "title": "¿Qué es un cuento personalizado?",
         "paragraphs": [
-          "Los cuentos personalizados son libros ilustrados en los que tu hijo es el protagonista. Su nombre va en la portada y en cada página, y el personaje se pinta a partir de cómo es él (piel, pelo, ojos, gafas, pecas) para que se le parezca.",
+          "Los cuentos personalizados son libros ilustrados en los que tu hijo es el protagonista. Su nombre va en la portada y en toda la historia, y el personaje se pinta a partir de cómo es él (piel, pelo, ojos, gafas, pecas) para que se le parezca.",
           "En Meapica la historia no es una plantilla con un hueco para el nombre. Tú eliges el mundo y los tres capítulos, y el texto se escribe para su edad, de {ageMin} a {ageMax} años: frases cortas y letra grande para los pequeños, más trama para los que ya leen solos. Mira los <ages>cuentos por edad</ages> para ver cuál le encaja.",
           "Nuestros cuentos personalizados para niños se imprimen en {size} × {size} cm, con {pages} páginas y {scenes} escenas pintadas a acuarela. Antes de pagar ves la portada con su nombre, su retrato y las primeras escenas de su cuento."
         ]
@@ -772,7 +772,7 @@
     "steps": {
       "name": {
         "title": "Escribe su nombre",
-        "text": "Aparece en la portada al instante. Y en cada página del cuento."
+        "text": "Aparece en la portada al instante. Y en toda la historia."
       },
       "look": {
         "title": "Elige cómo es",
@@ -811,7 +811,7 @@
       },
       "bedtime": {
         "kicker": "Cada noche",
-        "text": "«Otra vez». Y se lo vuelves a leer, porque en ese cuento sale su nombre en cada página.",
+        "text": "«Otra vez». Y se lo vuelves a leer, porque su nombre está en la portada y en toda la historia.",
         "textWithName": "«Otra vez». Y se lo vuelves a leer, porque en ese cuento la aventura la vive {name}.",
         "alt": "Ilustración a acuarela: de noche, a la luz de la lamparita, un niño sonríe con su cuento abierto en la cama mientras un adulto le acompaña"
       },
@@ -906,7 +906,7 @@
     "points": {
       "written": {
         "title": "Escrito para su edad",
-        "text": "Su nombre en cada página y frases a su medida, de {ageMin} a {ageMax} años."
+        "text": "Su nombre en toda la historia y frases a su medida, de {ageMin} a {ageMax} años."
       },
       "painted": {
         "title": "Pintado escena a escena",
@@ -1298,7 +1298,7 @@
     },
     "name": {
       "title": "¿Cómo se llama?",
-      "subtitle": "Su nombre irá en la portada y en cada página del cuento.",
+      "subtitle": "Su nombre irá en la portada y en toda la historia.",
       "nameLabel": "Nombre del niño o la niña",
       "namePlaceholder": "Escribe su nombre",
       "ageLabel": "Edad",
@@ -3193,7 +3193,7 @@
       "Las fechas límite ya llevan ese margen. Si pides un libro impreso hasta su fecha límite y no llega a tiempo a la península o Baleares, te devolvemos el dinero. Si los plazos del transportista cambian, actualizamos esta página."
     ],
     "lateHeading": "¿Se te ha pasado la fecha?",
-    "lateText": "El cuento en PDF es el mismo libro: las mismas ilustraciones y su nombre en cada página. Te llega por correo tras el pago, así que llega a tiempo para Nochebuena y para Reyes aunque lo pidas ese mismo día. Puedes imprimirlo en casa o en una copistería, o leerlo juntos en la tableta.",
+    "lateText": "El cuento en PDF es el mismo libro: las mismas ilustraciones y su nombre en toda la historia. Te llega por correo tras el pago, así que llega a tiempo para Nochebuena y para Reyes aunque lo pidas ese mismo día. Puedes imprimirlo en casa o en una copistería, o leerlo juntos en la tableta.",
     "faqHeading": "Preguntas frecuentes",
     "faq": {
       "reyesQ": "¿Hasta cuándo puedo pedir un cuento personalizado para Reyes?",
@@ -3833,11 +3833,11 @@
     },
     "book": {
       "kicker": "Después del 24",
-      "heading": "Y la aventura entera, con {name} en cada página",
-      "headingNoName": "Y la aventura entera, con su nombre en cada página",
+      "heading": "Y la aventura entera, con {name} de protagonista",
+      "headingNoName": "Y la aventura entera, con su nombre en toda la historia",
       "text": "Elige su mundo y sus tres capítulos. {pages} páginas pintadas a acuarela, impreso y en tu casa. Lo ves antes de pagar.",
-      "mobileHeading": "El cuento entero, con {name} en cada página",
-      "mobileHeadingNoName": "El cuento entero, con su nombre en cada página",
+      "mobileHeading": "El cuento entero, con {name} de protagonista",
+      "mobileHeadingNoName": "El cuento entero, con su nombre en toda la historia",
       "mobileText": "{pages} páginas pintadas a acuarela. Tú eliges su aventura y lo ves antes de pagar.",
       "cta": "Crear el libro {deName}",
       "ctaNoName": "Crear su libro",

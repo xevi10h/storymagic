@@ -79,7 +79,7 @@
         "heroIntro": "On April 23, Catalonia trades roses and books. The rose will wilt by the weekend. The book, if you choose the right one, can last a lifetime.",
         "bodyHeading": "A book no other family owns",
         "bodyParagraphs": [
-          "Sant Jordi rewards the thoughtful giver. Anyone can buy a bestseller off the table; almost no one arrives with a book where the child on every page shares your child's name, hair and eyes. It turns the day's oldest tradition into something deeply, unmistakably theirs.",
+          "Sant Jordi rewards the thoughtful giver. Anyone can buy a bestseller off the table; almost no one arrives with a book whose hero shares your child's name, hair and eyes. It turns the day's oldest tradition into something deeply, unmistakably theirs.",
           "We write a unique story around your child and print it on {paper} g silk coated paper, a book meant for the shelf. Add your dedication, see the cover, their portrait and the first illustrated scenes before paying, and give a book that earns its place beside the rose for far longer than one spring day."
         ],
         "benefitsHeading": "Worthy of the day of books",
@@ -160,7 +160,7 @@
         "benefitsHeading": "Why it belongs under the tree",
         "benefits": [
           "A real reading moment instead of more screen time",
-          "Their name and portrait on every page",
+          "Their name and portrait throughout the story",
           "Order by {christmasDate} to have it home for Christmas Eve"
         ],
         "sections": [
@@ -262,7 +262,7 @@
       },
       "name-day": {
         "metaTitle": "Personalised Name Day Gift Book | Meapica",
-        "metaDescription": "Celebrate their name day with a book that carries their name on the cover and every page, and a portrait that looks like them. Free preview before you pay.",
+        "metaDescription": "Celebrate their name day with a book that carries their name on the cover and throughout the story, and a portrait that looks like them. Free preview before you pay.",
         "h1": "A book that carries their name, for the day that does too",
         "heroIntro": "The saint's day is a second birthday in everything but cake. This is the gift that makes the day truly personal, with the child written in as the hero of their own story.",
         "bodyHeading": "A gift as personal as the day itself",
@@ -277,8 +277,8 @@
           "A one-of-a-kind story, written for them"
         ],
         "faq": {
-          "q1": "Does the name appear on every page?",
-          "a1": "Yes: on the cover and throughout the story. Names with accents and special letters are supported.",
+          "q1": "Where does their name appear?",
+          "a1": "On the cover and throughout the story. Names with accents and special letters are supported.",
           "q2": "What can I personalise?",
           "a2": "Yes: you choose their look, the world and the three chapters, and the dedication is yours.",
           "q3": "How long does it take?",
@@ -359,7 +359,7 @@
           "q2": "Is the paper strong enough for small hands?",
           "a2": "Pages are {paper} g silk coated paper; for toddlers we recommend the hardcover ({hardcover} VAT included), the most durable.",
           "q3": "Do they need to read?",
-          "a3": "No. At this age you read it to them; they point at themselves and their name on every page."
+          "a3": "No. At this age you read it to them; they point at themselves and their name throughout the story."
         }
       },
       "5-7": {
@@ -601,7 +601,7 @@
         "title": "Personalised books to give at Christmas and Three Kings",
         "intro": "A book with their name on the cover, under the tree or by their shoes on the morning of 6 January. These are the dates for the printed book to arrive in time.",
         "christmasTitle": "Personalised Christmas book",
-        "christmasText": "To open on Christmas Eve, with their name and face on every page.",
+        "christmasText": "To open on Christmas Eve, with their name and face throughout the story.",
         "reyesTitle": "Personalised Three Kings book",
         "reyesText": "With this season's Three Kings edition, “{title}”.",
         "reyesTextEvergreen": "The present waiting by their shoes on the morning of 6 January.",
@@ -612,7 +612,7 @@
       "whatIs": {
         "title": "What is a personalised storybook?",
         "paragraphs": [
-          "A personalised storybook is an illustrated book where your child is the hero. Their name is on the cover and on every page, and the character is painted from what they look like (skin, hair, eyes, glasses, freckles) so it resembles them.",
+          "A personalised storybook is an illustrated book where your child is the hero. Their name is on the cover and throughout the story, and the character is painted from what they look like (skin, hair, eyes, glasses, freckles) so it resembles them.",
           "At Meapica the story is not a template with a gap for the name. You choose the world and the three chapters, and the text is written for their age, from {ageMin} to {ageMax}: short sentences and big type for little ones, more plot for children who read on their own. Browse <ages>books by age</ages> to find the right one.",
           "Each book is printed at {size} × {size} cm, with {pages} pages and {scenes} watercolour scenes. Before you pay, you see the cover with their name, their portrait and the first scenes of their story."
         ]
@@ -730,7 +730,7 @@
     "steps": {
       "name": {
         "title": "Type their name",
-        "text": "It appears on the cover instantly. And on every page of the story."
+        "text": "It appears on the cover instantly. And throughout the story."
       },
       "look": {
         "title": "Choose how they look",
@@ -769,7 +769,7 @@
       },
       "bedtime": {
         "kicker": "Every night",
-        "text": "“Again.” So you read it again, because their name is on every page.",
+        "text": "“Again.” So you read it again, because their name is on the cover and throughout the story.",
         "textWithName": "“Again.” So you read it again, because in this story, the adventure is {name}’s.",
         "alt": "Watercolour illustration: at night, by the glow of a bedside lamp, a child smiles over an open storybook in bed while a grown-up keeps them company"
       },
@@ -864,7 +864,7 @@
     "points": {
       "written": {
         "title": "Written for their age",
-        "text": "Their name on every page, with sentences pitched to them, from {ageMin} to {ageMax}."
+        "text": "Their name throughout the story, with sentences pitched to them, from {ageMin} to {ageMax}."
       },
       "painted": {
         "title": "Painted scene by scene",
@@ -1256,7 +1256,7 @@
     },
     "name": {
       "title": "What's their name?",
-      "subtitle": "Their name goes on the cover and on every page of the story.",
+      "subtitle": "Their name goes on the cover and throughout the story.",
       "nameLabel": "Child's name",
       "namePlaceholder": "Type their name",
       "ageLabel": "Age",
@@ -3151,7 +3151,7 @@
       "The cut-off dates already include that margin. If you order a printed book by its cut-off and it doesn't arrive in time in mainland Spain or the Balearic Islands, we refund you. If carrier times change, we update this page."
     ],
     "lateHeading": "Missed the date?",
-    "lateText": "The PDF story is the same book: the same illustrations and their name on every page. It reaches your inbox after payment, so it arrives in time for Christmas Eve and Three Kings' Day even if you order on the day. Print it at home or at a print shop, or read it together on a tablet.",
+    "lateText": "The PDF story is the same book: the same illustrations and their name throughout the story. It reaches your inbox after payment, so it arrives in time for Christmas Eve and Three Kings' Day even if you order on the day. Print it at home or at a print shop, or read it together on a tablet.",
     "faqHeading": "Frequently asked questions",
     "faq": {
       "reyesQ": "What is the last day to order a personalized book for Three Kings' Day?",

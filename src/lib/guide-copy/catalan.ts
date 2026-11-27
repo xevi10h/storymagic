@@ -44,7 +44,7 @@ const ca = (f: GuideFacts): CatalanGuideCopy => ({
     {
       heading: "A l'escola en català, el seu conte també",
       paragraphs: [
-        "Molts nens aprenen a llegir en català a l'escola. Un conte on el protagonista és ell, amb el seu nom a cada pàgina, li dona un motiu per llegir a casa en la mateixa llengua de la classe.",
+        "Molts nens aprenen a llegir en català a l'escola. Un conte on el protagonista és ell, amb el seu nom a tota la història, li dona un motiu per llegir a casa en la mateixa llengua de la classe.",
         `El text s'escriu per a la seva edat, de ${f.ageMin} a ${f.ageMax} anys: frases curtes i una tornada que es repeteix per als més petits, més història i reptes de debò a partir dels 8.`,
         "Si a casa parleu castellà, també el pots fer en castellà; i si és per a uns cosins de fora, en anglès o en francès.",
       ],
