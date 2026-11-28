@@ -342,7 +342,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 8,
     description:
       "Un viaje a las estrellas donde descubrirán planetas desconocidos y harán amigos alienígenas.",
-    image: "/images/templates/space.jpg",
+    image: "/images/templates/space-v2.jpg",
     theme: "Space travel, exploring unknown planets, making alien friends",
     moral: "Curiosity takes you far",
     relatedInterests: ["space"],
@@ -532,7 +532,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 5,
     description:
       "Secretos entre los árboles antiguos y criaturas fantásticas que necesitan ayuda.",
-    image: "/images/templates/forest.jpg",
+    image: "/images/templates/forest-v2.jpg",
     theme: "Enchanted forest, fantastic animals, ancient trees with secrets",
     moral: "Taking care of our world matters",
     relatedInterests: ["animals", "dinosaurs"],
@@ -722,7 +722,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 10,
     description:
       "¡A salvar la ciudad! Descubre superpoderes ocultos y aprende el valor de la valentía.",
-    image: "/images/templates/superhero.jpg",
+    image: "/images/templates/superhero-v2.jpg",
     theme: "Discovering hidden superpowers, saving the city with courage",
     moral: "True power is kindness",
     relatedInterests: ["sports"],
@@ -912,7 +912,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 8,
     description:
       "En busca del tesoro perdido navegando los siete mares con una tripulación muy divertida.",
-    image: "/images/templates/pirates.jpg",
+    image: "/images/templates/pirates-v2.jpg",
     theme: "Pirate adventure on the high seas, treasure hunting with a fun crew",
     moral: "The best treasures are friends",
     relatedInterests: ["castles"],
@@ -1102,7 +1102,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 4,
     description:
       "Una cocina llena de magia donde los ingredientes cobran vida y bailan en la olla.",
-    image: "/images/templates/chef.jpg",
+    image: "/images/templates/chef-v2.jpg",
     theme: "Magical kitchen where ingredients come alive, cooking with imagination",
     moral: "Creating with your hands is magic",
     relatedInterests: ["music"],
@@ -1292,7 +1292,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 7,
     description:
       "Un viaje en el tiempo a la era de los dinosaurios, donde la valentía y la amistad lo cambian todo.",
-    image: "/images/templates/dinosaurs.jpg",
+    image: "/images/templates/dinosaurs-v2.jpg",
     theme: "Time travel to the dinosaur era, befriending prehistoric creatures",
     moral: "Bravery means helping those who are different from you",
     relatedInterests: ["dinosaurs", "animals"],
@@ -1482,7 +1482,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 10,
     description:
       "Un castillo encantado donde los sueños cobran vida y hay que salvar al reino de la oscuridad.",
-    image: "/images/templates/castle.jpg",
+    image: "/images/templates/castle-v2.jpg",
     theme: "Enchanted castle, dream world, medieval fantasy with friendly dragons",
     moral: "Imagination is the greatest power of all",
     relatedInterests: ["castles"],
@@ -1672,7 +1672,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 7,
     description:
       "Una aventura por la sabana africana entre leones, elefantes y atardeceres que quitan el aliento.",
-    image: "/images/templates/safari.jpg",
+    image: "/images/templates/safari-v2.jpg",
     theme: "African savanna adventure, wild animals, nature and conservation",
     moral: "Every creature, big or small, matters",
     relatedInterests: ["animals"],
@@ -1862,7 +1862,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 12,
     description:
       "Un taller de inventos locos donde la creatividad y la ciencia se mezclan con la magia.",
-    image: "/images/templates/inventor.jpg",
+    image: "/images/templates/inventor-v2.jpg",
     theme: "Invention workshop, science and creativity, building fantastical machines",
     moral: "Mistakes are the best inventions waiting to happen",
     relatedInterests: ["space", "music"],
@@ -2052,7 +2052,7 @@ export const STORY_TEMPLATES: StoryTemplateConfig[] = [
     ageMax: 5,
     description:
       "Un mundo donde todo está hecho de dulces, chocolate y caramelo. ¡Pero cuidado con comer demasiado!",
-    image: "/images/templates/candy.jpg",
+    image: "/images/templates/candy-v2.jpg",
     theme: "Candy world, sweet fantasy land, learning about balance and sharing",
     moral: "The sweetest things in life are shared with friends",
     relatedInterests: ["music", "animals"],

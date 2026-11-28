@@ -1,4 +1,7 @@
 /**
+ * NOTE (2026-11-28): the 10 all-year covers are now painted by scripts/generate-cover-art.mts
+ * (<id>-v2.jpg); only the seasonal entries here (christmas, tio, reyes) still match what is live.
+ *
  * Generate cover images for the story templates (10 evergreen + seasonal) using Recraft V3 API.
  * Uses the SAME illustration style as the actual book pages:
  *   - All ages: digital_illustration / child_book

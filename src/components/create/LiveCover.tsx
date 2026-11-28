@@ -60,9 +60,11 @@ export default function LiveCover({
   const td = useTranslations("data");
   const locale = useLocale();
   const template = getTemplateConfig(templateId ?? DEFAULT_COVER_TEMPLATE);
-  const painted = !!imageUrl;
-  const printTop = painted && titleAt === "top";
-  const art = imageUrl || template?.image || "/images/templates/space.jpg";
+  // Every world's art is a full painted scene since 2026-11-28, so template art gets the printed
+  // book's front too (title at the top over a soft shade), the look of the real cover.
+  const painted = true;
+  const printTop = !imageUrl || titleAt === "top";
+  const art = imageUrl || template?.image || "/images/templates/space-v2.jpg";
   const trimmed = name.trim();
   // Empty name → a name-less title ("La seva aventura"), never "L'aventura de el seu nom".
   // Catalan with an unknown article → the name leads ("Noa / i la seva aventura").
@@ -187,7 +189,7 @@ export default function LiveCover({
           data-testid="live-cover-name"
           lang={locale}
           className={`font-display font-bold leading-[1.02] [overflow-wrap:normal] [text-wrap:balance] [word-break:keep-all] ${
-            trimmed ? "" : "opacity-35"
+            trimmed ? "" : "opacity-70"
           } ${painted ? "drop-shadow-[0_2px_6px_rgba(0,0,0,.45)]" : ""}`}
           style={{ fontSize: painted ? nameSize * 0.8 : nameSize, color: painted ? "#fff" : accent, marginTop: w * 0.012 }}
         >
