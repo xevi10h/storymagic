@@ -8,6 +8,7 @@ import FinalCta from "@/components/landing/FinalCta";
 import BookCollectionCard from "@/components/landing/BookCollectionCard";
 import type { CatalogWorld } from "@/components/landing/BookCollectionData";
 import LiveCover from "@/components/create/LiveCover";
+import { LANDING_EXAMPLE } from "@/components/landing/HowItWorksExample";
 import { BreadcrumbJsonLd, FAQJsonLd, ProductJsonLd } from "@/components/seo/JsonLd";
 import DeadlineCards from "@/components/seasonal/DeadlineCards";
 import CustomerReviews from "@/components/reviews/CustomerReviews";
@@ -175,7 +176,15 @@ export default async function SeoLandingPage({ type, slug, locale }: Props) {
 
           <div className="mt-4 grid grid-cols-1 items-center gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_420px]">
             <div className="mx-auto w-[52vw] max-w-[220px] lg:order-2 lg:w-full lg:max-w-none">
-              <LiveCover name="" templateId={heroTemplateId} priority sizes="(max-width: 1024px) 220px, 420px" />
+              {/* The example child's name: the empty-name title ("Su aventura", two big lines) ran down
+                  into the art and read as broken on busy covers (the Christmas sleigh). */}
+              <LiveCover
+                name={LANDING_EXAMPLE.childName}
+                gender={LANDING_EXAMPLE.gender}
+                templateId={heroTemplateId}
+                priority
+                sizes="(max-width: 1024px) 220px, 420px"
+              />
             </div>
 
             <div className="lg:order-1">
