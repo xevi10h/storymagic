@@ -32,11 +32,16 @@ function Icon({ name, className = "" }: { name: string; className?: string }) {
  * front, printed-cover layout); the parent types the name, the title updates on every keystroke,
  * and the CTA opens /create with the name already filled in (handed over in memory, see HeroNameStore).
  */
-/** `season`: gift season (1 Nov – 5 Jan, server date): Christmas title line + a holly sprig on the cover. */
-export default function Hero({ season = false }: { season?: boolean }) {
+/**
+ * `season`: gift season (1 Nov – 5 Jan, server date) and which night it is for. Then the hero turns
+ * into the pine "snow" band: Christmas title line, the Christmas (later Reyes) example cover and a
+ * holly sprig. CHRISTMAS 2026: the season branch goes in January 2027 with the rest of the layer.
+ */
+export default function Hero({ season = null }: { season?: "christmas" | "reyes" | null }) {
   const t = useTranslations("hero");
   const tPricing = useTranslations("pricing");
   const tPurchase = useTranslations("crear.purchase");
+  const tData = useTranslations("data");
   const locale = useLocale();
   const router = useRouter();
   const name = useHeroName();
@@ -47,6 +52,35 @@ export default function Hero({ season = false }: { season?: boolean }) {
   const ctaLabel = first ? t("ctaWithName", { deName: deName(first, locale) }) : t("cta");
   // Until a name is typed the cover is the example child's own book ("La aventura de Noa").
   const typed = name.trim().length > 0;
+  // Season = light text on the pine band; off-season = the usual ink on paper.
+  const tone = season
+    ? {
+        kicker: "text-gold",
+        title: "text-paper",
+        hl: "text-[#F4A26B]",
+        body: "text-white/85",
+        soft: "text-white/90",
+        muted: "text-white/75",
+        ok: "text-[#A8E0BC]",
+        price: "text-paper",
+        icon: "text-[#F4A26B]",
+        line: "border-white/20",
+        link: "text-white decoration-white/40 hover:decoration-white focus-visible:outline-white",
+      }
+    : {
+        kicker: "text-brand-text",
+        title: "text-ink",
+        hl: "text-brand",
+        body: "text-ink-muted",
+        soft: "text-ink-soft",
+        muted: "text-ink-muted",
+        ok: "text-success",
+        price: "text-brand-deep",
+        icon: "text-brand",
+        line: "border-line",
+        link: "text-ink-soft decoration-brand/30 hover:text-brand-text focus-visible:outline-brand",
+      };
+  const seasonCover = season ? `/images/templates/${season}.jpg` : null;
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     // Without JS the form still works: GET /{locale}/create?name=… (same prefill).
@@ -63,22 +97,22 @@ export default function Hero({ season = false }: { season?: boolean }) {
       aria-labelledby="hero-title"
       // Clears the fixed navbar. Fallbacks = its real height before hydration measures it
       // (h-14 / lg:h-16 + 1px border), so the hero does not jump (CLS).
-      className="relative overflow-hidden bg-paper px-4 pt-[calc(var(--landing-nav-h,57px)+1.25rem)] pb-14 sm:px-6 sm:pb-20 lg:pt-[calc(var(--landing-nav-h,65px)+1.25rem)] lg:pb-28"
+      className={`relative overflow-hidden ${season ? "season-snow" : "bg-paper"} px-4 pt-[calc(var(--landing-nav-h,57px)+1.25rem)] pb-14 sm:px-6 sm:pb-20 lg:pt-[calc(var(--landing-nav-h,65px)+1.25rem)] lg:pb-28`}
     >
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto] lg:gap-x-20 lg:pt-14 xl:grid-cols-[minmax(0,1fr)_480px]">
         {/* Copy */}
         <div className="mx-auto max-w-xl text-center text-balance lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-none lg:self-end lg:text-left">
           {/* The H1 carries the head term ("Cuento personalizado para niños", the eyebrow line) and the
               brand promise as one heading; the eyebrow keeps its kicker style. */}
-          <h1 id="hero-title" className="font-display font-bold text-ink">
-            <span className="mb-2 block font-sans text-xs font-bold uppercase tracking-wide text-brand-text sm:mb-3">
+          <h1 id="hero-title" className={`font-display font-bold ${tone.title}`}>
+            <span className={`mb-2 block font-sans text-xs font-bold uppercase tracking-wide ${tone.kicker} sm:mb-3`}>
               {t("eyebrow")}
             </span>
             <span className="block text-[32px] leading-[1.08] min-[380px]:text-[34px] sm:text-5xl lg:text-[60px] xl:text-[64px]">
-              {t.rich(season ? "titleSeason" : "title", { hl: (chunks) => <span className="text-brand">{chunks}</span> })}
+              {t.rich(season ? "titleSeason" : "title", { hl: (chunks) => <span className={tone.hl}>{chunks}</span> })}
             </span>
           </h1>
-          <p className="mx-auto mt-3 max-w-[34rem] text-[15px] font-medium leading-relaxed text-ink-muted sm:mt-4 sm:text-lg lg:mx-0">
+          <p className={`mx-auto mt-3 max-w-[34rem] text-[15px] font-medium leading-relaxed ${tone.body} sm:mt-4 sm:text-lg lg:mx-0`}>
             {t("subtitle")}
           </p>
         </div>
@@ -88,7 +122,7 @@ export default function Hero({ season = false }: { season?: boolean }) {
         <div className="relative mx-auto mt-4 w-[min(44vw,176px)] sm:mt-8 sm:w-[280px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:w-full lg:self-center">
           <div
             aria-hidden
-            className="absolute left-1/2 top-1/2 -z-0 hidden aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/[0.06] sm:block"
+            className={`absolute left-1/2 top-1/2 -z-0 hidden aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full ${season ? "bg-white/[0.06]" : "bg-brand/[0.06]"} sm:block`}
           />
           <div className="relative">
             {/* Page block peeking out under the board: reads as a real book, not a flat card */}
@@ -100,7 +134,7 @@ export default function Hero({ season = false }: { season?: boolean }) {
               name={typed ? name : LANDING_EXAMPLE.childName}
               gender={typed ? undefined : LANDING_EXAMPLE.gender}
               templateId={null}
-              imageUrl={LANDING_EXAMPLE.coverSrc}
+              imageUrl={seasonCover ?? LANDING_EXAMPLE.coverSrc}
               titleAt="top"
               alt={t("coverAlt")}
               priority
@@ -116,10 +150,12 @@ export default function Hero({ season = false }: { season?: boolean }) {
               </>
             )}
           </div>
-          <p className="mt-5 hidden text-center text-xs font-medium text-ink-muted lg:block">
+          <p className={`mt-5 hidden text-center text-xs font-medium ${tone.muted} lg:block`}>
             {first
               ? t("coverCaptionWithName", { name: first })
-              : t("coverCaptionExample", { name: LANDING_EXAMPLE.childName, age: LANDING_EXAMPLE.age })}
+              : season
+                ? t("coverCaptionSeason", { title: tData(`templates.${season}.title`) })
+                : t("coverCaptionExample", { name: LANDING_EXAMPLE.childName, age: LANDING_EXAMPLE.age })}
           </p>
         </div>
 
@@ -128,7 +164,7 @@ export default function Hero({ season = false }: { season?: boolean }) {
           <form action={`/${locale}/create`} method="get" onSubmit={onSubmit} noValidate>
             <label
               htmlFor="hero-name"
-              className="block text-center font-display text-lg font-semibold text-ink lg:text-left lg:text-xl"
+              className={`block text-center font-display text-lg font-semibold ${tone.title} lg:text-left lg:text-xl`}
             >
               {t("nameLabel")}
             </label>
@@ -172,14 +208,14 @@ export default function Hero({ season = false }: { season?: boolean }) {
           </form>
 
           {/* The free preview promise, right under the CTA: the answer to "do I pay blind?". */}
-          <p className="mt-2.5 text-balance text-center text-[13px] font-semibold leading-5 text-ink-soft min-[380px]:text-sm lg:text-left">
-            <Icon name="visibility" className="mr-1.5 align-[-4px] text-brand" />
+          <p className={`mt-2.5 text-balance text-center text-[13px] font-semibold leading-5 ${tone.soft} min-[380px]:text-sm lg:text-left`}>
+            <Icon name="visibility" className={`mr-1.5 align-[-4px] ${tone.icon}`} />
             {t("trustPreview")}
           </p>
 
           <div className="mt-1 flex flex-col items-center gap-1 text-sm lg:items-start">
-            <p className="text-ink-soft">
-              <span className="tabular-nums text-brand-deep">
+            <p className={tone.soft}>
+              <span className={`tabular-nums ${tone.price}`}>
                 <SalePrice listCents={PRICING.softcover.price}>
                   <span className="font-bold">{t("priceFrom", { price: priceFrom })}</span>
                 </SalePrice>
@@ -187,28 +223,28 @@ export default function Hero({ season = false }: { season?: boolean }) {
               <span> · {tPricing("vatIncluded")}</span>
               <span> · {t("freeShipping")}</span>
             </p>
-            <GuaranteeLine className="text-balance text-center text-[13px] font-semibold leading-5 text-success min-[380px]:text-sm lg:text-left" />
+            <GuaranteeLine className={`text-balance text-center text-[13px] font-semibold leading-5 ${tone.ok} min-[380px]:text-sm lg:text-left`} />
             {/* Reserved box: the date needs the browser's clock (appears after hydration). Phones
                 reserve two lines, since long months ("noviembre") wrap there; icon stays inline. */}
-            <p className="flex min-h-10 items-center text-balance text-center text-[13px] leading-5 text-ink-muted min-[380px]:text-sm sm:min-h-6 lg:text-left">
+            <p className={`flex min-h-10 items-center text-balance text-center text-[13px] leading-5 ${tone.muted} min-[380px]:text-sm sm:min-h-6 lg:text-left`}>
               {delivery && (
                 <span>
-                  <Icon name="local_shipping" className="mr-1.5 align-[-4px] text-success" />
+                  <Icon name="local_shipping" className={`mr-1.5 align-[-4px] ${tone.ok}`} />
                   {delivery} <span className="whitespace-nowrap">· {tPurchase("deliveryEstimate")}</span>
                 </span>
               )}
             </p>
           </div>
 
-          <ul className="mt-7 flex flex-col items-center gap-2.5 border-t border-line pt-6 text-sm text-ink-soft sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-start">
+          <ul className={`mt-7 flex flex-col items-center gap-2.5 border-t ${tone.line} pt-6 text-sm ${tone.soft} sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-start`}>
             <li className="flex items-center gap-2">
-              <Icon name="check_circle" className="text-brand" />
+              <Icon name="check_circle" className={tone.icon} />
               {t("trustFormats")}
             </li>
             <li>
               <Link
                 href="/examples"
-                className="inline-flex min-h-11 items-center gap-1 font-semibold text-ink-soft underline decoration-brand/30 underline-offset-4 transition-colors hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:min-h-0"
+                className={`inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0 ${tone.link}`}
               >
                 {t("sampleCta")}
                 <Icon name="arrow_forward" />

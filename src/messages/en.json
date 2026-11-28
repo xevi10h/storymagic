@@ -719,6 +719,7 @@
     "coverAlt": "Watercolour cover of a personalised children's book",
     "coverCaptionExample": "Example: {name}'s book, age {age} · 20 × 20 cm",
     "coverCaptionWithName": "How {name} will see their name for the first time · 20 × 20 cm",
+    "coverCaptionSeason": "Example cover: “{title}” · 20 × 20 cm",
     "titleSeason": "This Christmas, the story with <hl>their name</hl>"
   },
   "howItWorks": {

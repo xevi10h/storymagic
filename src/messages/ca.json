@@ -779,6 +779,7 @@
     "coverAlt": "Portada d'un conte personalitzat per a nens, pintada a l'aquarel·la",
     "coverCaptionExample": "Exemple: el conte de la {name}, {age} anys · 20 × 20 cm",
     "coverCaptionWithName": "Així veurà {name} el seu nom per primer cop · 20 × 20 cm",
+    "coverCaptionSeason": "Portada d'exemple: «{title}» · 20 × 20 cm",
     "titleSeason": "Aquest Nadal, el conte amb <hl>el seu nom</hl>"
   },
   "howItWorks": {
@@ -3763,6 +3764,12 @@
     "verified": "Compra verificada"
   },
   "advent": {
+    "homeBand": {
+      "before": "Comença l'1 de desembre. Cada matí et arriba un conte curt en PDF per llegir abans d'anar a dormir. El 24, tots 24 junts en un sol PDF.",
+      "during": "Avui s'obre la porta {n}. Cada matí, un conte curt en PDF per llegir abans d'anar a dormir. Si t'hi apuntes avui, comences per la porta d'avui.",
+      "cta": "Vull els contes gratis",
+      "doorsAlt": "Les portes del calendari d'Advent"
+    },
     "metaTitle": "Calendari d'Advent gratis: 24 contes amb el seu nom | Meapica",
     "metaDescription": "De l'1 al 24 de desembre, una porta cada dia amb un conte curt per anar a dormir protagonitzat pel teu fill o la teva filla, amb el seu nom i el seu retrat. Gratis, al web i en PDF.",
     "breadcrumb": "Calendari d'Advent",

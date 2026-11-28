@@ -25,6 +25,10 @@ Shipped for the Christmas / Reyes 2026 campaign after the SEO audit of 2026-11-1
   title `hero.titleSeason`, the holly sprig and the "Cuentos de Navidad" row of the world picker only render inside `seasonBanner(today)`
   or while a seasonal world is available). Clean-up only: `Hero` `season` prop, `src/components/seasonal/HollySprig.tsx`, the
   `--season` token if nothing else uses it.
+- [ ] **From 7 January 2027: home pine hero + Advent band (added 2026-11-28).** Both switch themselves off (hero with
+  `seasonBanner`, band after 23 Dec). Clean-up only: the `tone`/`seasonCover` branch in `Hero.tsx`, `.season-snow` in `globals.css`
+  (also used by the `/advent` hero), `AdventHomeBand.tsx` + its line in `src/app/[locale]/page.tsx`, `hero.coverCaptionSeason`
+  (4 locales) and `advent.homeBand` (es, ca).
 - [ ] Before the next season (October 2027): bump `availableUntil` of the `christmas` and `tio` worlds too (both added 2026-11-17).
 - [ ] Before the next season (October 2027): bump `availableUntil` of the Reyes world in `src/lib/create-store.ts`; the Reyes block on
   `/gifts/three-kings` and its two Merchant feed items come back by themselves.

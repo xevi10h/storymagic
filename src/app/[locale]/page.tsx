@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { setRequestLocale } from "next-intl/server";
 import { hreflangAlternates } from "@/lib/seo-index";
 import Navbar from "@/components/landing/Navbar";
@@ -21,8 +21,9 @@ import DevResetCreateState from "@/components/dev/DevResetCreateState";
 import CustomerReviews from "@/components/reviews/CustomerReviews";
 // Christmas / Reyes 2026 block: remove this import and its line below in January 2027.
 import HomeSeasonBlock from "@/components/seasonal/HomeSeasonBlock";
+import AdventHomeBand from "@/components/advent/AdventHomeBand";
 import { ADDON_ENABLED } from "@/lib/pricing";
-import { seasonBanner, spainToday } from "@/lib/shipping";
+import { parseDateOverride, SEASON_NOW_HEADER, seasonBanner, spainToday } from "@/lib/shipping";
 import { getReviewSummary } from "@/lib/reviews/published";
 import { SITE_URL } from "@/lib/product-facts";
 
@@ -61,6 +62,11 @@ export default async function Home({ params }: Props) {
   // Real published reviews: shown on the page AND in the Product markup (same data).
   const reviews = await getReviewSummary();
 
+  // CHRISTMAS 2026: render date (dev: the "?now=" override, like /advent; prod stays static/ISR).
+  let today = spainToday();
+  if (process.env.NODE_ENV !== "production") today = parseDateOverride((await headers()).get(SEASON_NOW_HEADER)) ?? today;
+  const season = seasonBanner(today)?.occasion ?? null;
+
   return (
     <>
       <DevResetCreateState />
@@ -71,10 +77,12 @@ export default async function Home({ params }: Props) {
         {/* Conversion order: promise → how → what the gift really is → pick a story → proof it is theirs →
             the physical book → what a personalised story is (the head term, server-rendered) →
             objections (FAQ) → close with their name. */}
-        {/* CHRISTMAS 2026: seasonal title + sprig while the season banner runs (revalidate hourly) */}
-        <Hero season={!!seasonBanner(spainToday())} />
+        {/* CHRISTMAS 2026: pine hero + Christmas/Reyes cover while the season banner runs (revalidate
+            hourly); in season the Christmas stories and the Advent calendar come before "how it works". */}
+        <Hero season={season} />
+        {season && <HomeSeasonBlock locale={locale} />}
+        {season && <AdventHomeBand locale={locale} today={today} />}
         <HowItWorks />
-        <HomeSeasonBlock locale={locale} />
         <Moments />
         <BookCollection />
         <UniqueEdition />

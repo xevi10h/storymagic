@@ -206,15 +206,17 @@ export default function AdventCalendar({ locale, devNow, doors, offer, reyesUnti
   const beforeStart = openCount === 0;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:pb-20">
+    <div>
+      {/* CHRISTMAS 2026: the hero sits on the pine snow band (same as the home hero in season). */}
+      <div className="season-snow px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12">
       {/* Hero + who the stories are for */}
-      <section className="flex flex-wrap items-end justify-between gap-6 lg:gap-8">
+      <section className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6 lg:gap-8">
         <div className="min-w-0 max-w-[680px] flex-[1_1_520px]">
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand-text sm:text-[13px]">{t("eyebrow")}</p>
-          <h1 className="mt-3 text-balance font-display text-[34px] font-semibold leading-[1.08] text-ink sm:text-[44px] lg:text-[52px]">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-gold sm:text-[13px]">{t("eyebrow")}</p>
+          <h1 className="mt-3 text-balance font-display text-[34px] font-semibold leading-[1.08] text-paper sm:text-[44px] lg:text-[52px]">
             {child ? t("h1WithName", { name: nameIn }) : t("h1")}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-body sm:text-lg">{t("lead")}</p>
+          <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">{t("lead")}</p>
         </div>
         {child ? (
           <div className="flex w-full flex-[0_1_360px] items-center gap-3.5 rounded-[20px] border border-line bg-surface p-4" data-testid="advent-child-card">
@@ -243,6 +245,8 @@ export default function AdventCalendar({ locale, devNow, doors, offer, reyesUnti
         ) : null}
       </section>
 
+      </div>
+      <div className="mx-auto max-w-[1200px] px-4 pb-16 sm:px-6 lg:pb-20">
       <section className="mt-8 flex flex-col gap-6 lg:mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-4">
         {/* Doors */}
         <div className="order-2 min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
@@ -256,11 +260,11 @@ export default function AdventCalendar({ locale, devNow, doors, offer, reyesUnti
                 {d.state === "locked" ? (
                   <div
                     aria-label={t("door.locked", { n: d.door, date: formatDoorDate(locale, d.door) })}
-                    className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-2xl border-[1.5px] border-dashed border-line-warm bg-surface"
+                    className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-2xl bg-season"
                     data-state="locked"
                   >
-                    <span className="font-display text-[22px] font-semibold text-brand-deep sm:text-[28px]">{d.door}</span>
-                    <span className="hidden text-xs text-ink-muted sm:block">{t("door.opens", { day: d.door })}</span>
+                    <span className="font-display text-[22px] font-semibold text-gold sm:text-[28px]">{d.door}</span>
+                    <span className="hidden text-xs text-white/70 sm:block">{t("door.opens", { day: d.door })}</span>
                   </div>
                 ) : (
                   <button
@@ -388,6 +392,7 @@ export default function AdventCalendar({ locale, devNow, doors, offer, reyesUnti
       </section>
 
       <AdventBookBand locale={locale} child={child} nameIn={nameIn} deName={deName} offer={offer} variant="wide" />
+      </div>
 
       <CharacterBuilder open={builderOpen} initialName={stored?.name ?? ""} onClose={() => setBuilderOpen(false)} onSaved={onCharacterSaved} />
     </div>

@@ -655,3 +655,14 @@ body {
     bottom: calc(4.5625rem + 1rem);
   }
 }
+
+/* Gift season (1 Nov – 6 Jan): light snowfall dots on the pine bands (home hero, /advent).
+   Remove with the rest of the Christmas layer in January 2027. */
+.season-snow {
+  background-color: var(--season);
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.5) 1.2px, transparent 1.7px),
+    radial-gradient(rgb(255 255 255 / 0.28) 1px, transparent 1.5px);
+  background-size: 120px 120px, 70px 70px;
+  background-position: 0 0, 35px 50px;
+}

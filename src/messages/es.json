@@ -761,6 +761,7 @@
     "coverAlt": "Portada de un cuento personalizado para niños, pintada en acuarela",
     "coverCaptionExample": "Ejemplo: el cuento de {name}, {age} años · 20 × 20 cm",
     "coverCaptionWithName": "Así verá {name} su nombre por primera vez · 20 × 20 cm",
+    "coverCaptionSeason": "Portada de ejemplo: «{title}» · 20 × 20 cm",
     "titleSeason": "Esta Navidad, el cuento con <hl>su nombre</hl>"
   },
   "howItWorks": {
@@ -3745,6 +3746,12 @@
     "verified": "Compra verificada"
   },
   "advent": {
+    "homeBand": {
+      "before": "Empieza el 1 de diciembre. Cada mañana te llega un cuento corto en PDF para leer antes de dormir. El 24, los 24 juntos en un solo PDF.",
+      "during": "Hoy se abre la puerta {n}. Cada mañana, un cuento corto en PDF para leer antes de dormir. Si te apuntas hoy, empiezas por la puerta de hoy.",
+      "cta": "Quiero los cuentos gratis",
+      "doorsAlt": "Las puertas del calendario de Adviento"
+    },
     "metaTitle": "Calendario de Adviento gratis: 24 cuentos con su nombre | Meapica",
     "metaDescription": "Del 1 al 24 de diciembre, una puerta cada día con un cuento corto para dormir protagonizado por tu hijo o tu hija, con su nombre y su retrato. Gratis, en la web y en PDF.",
     "breadcrumb": "Calendario de Adviento",

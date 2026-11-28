@@ -721,6 +721,7 @@
     "coverAlt": "Couverture à l'aquarelle d'un livre personnalisé pour enfant",
     "coverCaptionExample": "Exemple : le livre de {name}, {age} ans · 20 × 20 cm",
     "coverCaptionWithName": "La couverture que {name} découvrira · 20 × 20 cm",
+    "coverCaptionSeason": "Couverture d'exemple : « {title} » · 20 × 20 cm",
     "titleSeason": "Ce Noël, le conte avec <hl>son prénom</hl>"
   },
   "howItWorks": {
