@@ -15,18 +15,21 @@
 //   node --experimental-strip-types src/lib/black-friday.check.mjs
 
 /** Spain calendar days, both included (Europe/Madrid). Start = deploy day. */
-export const BLACK_FRIDAY = { from: "2026-11-13", to: "2026-11-30" } as const;
+// Extended as the Christmas offer (owner 2026-11-30): same 20 %, renamed in the UI from 30-11, until the
+// last printed order for Reyes (22-12). One continuous campaign, so the Omnibus reference stays the list price.
+// ponytail: identifiers keep the Black Friday name; rename when the next campaign needs its own rules.
+export const BLACK_FRIDAY = { from: "2026-11-13", to: "2026-12-22" } as const;
 export const BLACK_FRIDAY_PERCENT_OFF = 20;
 
-/** First and last instant of the window. November is CET (UTC+1): 00:00 Madrid = 23:00Z the day before. */
+/** First and last instant of the window. November and December are CET (UTC+1): 00:00 Madrid = 23:00Z the day before. */
 export const BLACK_FRIDAY_STARTS_AT = new Date("2026-11-12T23:00:00Z");
-export const BLACK_FRIDAY_ENDS_AT = new Date("2026-11-30T22:59:59Z");
+export const BLACK_FRIDAY_ENDS_AT = new Date("2026-12-22T22:59:59Z");
 
 /** Stripe objects (scripts/stripe-setup-black-friday.mts): 20 %, applies_to = the 3 book format Products. */
-export const BLACK_FRIDAY_COUPON_ID = "meapica_black_friday_2026";
-export const BLACK_FRIDAY_PROMO_CODE = "BLACKFRIDAY";
+export const BLACK_FRIDAY_COUPON_ID = "meapica_christmas_2026";
+export const BLACK_FRIDAY_PROMO_CODE = "NAVIDAD";
 /** Same 20 % and redeem_by, applies_to = the 3 voucher Products; applied directly by /api/gift-voucher/checkout. */
-export const BLACK_FRIDAY_VOUCHER_COUPON_ID = "meapica_black_friday_2026_vouchers";
+export const BLACK_FRIDAY_VOUCHER_COUPON_ID = "meapica_christmas_2026_vouchers";
 
 /** Book formats whose base line gets the discount (= the coupon's applies_to). */
 export const BLACK_FRIDAY_FORMATS = ["digital_pdf", "softcover", "hardcover"] as const;

@@ -227,7 +227,7 @@ export async function POST(request: Request) {
       await alertOperator(fulfilment, {
         key: "checkout-black-friday-missing",
         subject: "Black Friday code missing on this Stripe account",
-        lines: ["Checkout ran without the 20 % (coupon or BLACKFRIDAY code missing/unreadable).", "Run scripts/stripe-setup-black-friday.mts with this account's key."],
+        lines: ["Checkout ran without the 20 % (coupon or NAVIDAD code missing/unreadable).", "Run scripts/stripe-setup-black-friday.mts with this account's key."],
         dedupeSeconds: 6 * 3600,
       }).catch(() => false);
     }
@@ -309,7 +309,7 @@ export async function POST(request: Request) {
             subject: "Black Friday code refused at checkout",
             lines: [
               `Stripe refused ${failed.promotionCodeId} on a ${format} checkout: ${reason}`,
-              "Check the coupon and the BLACKFRIDAY promotion code (scripts/stripe-setup-black-friday.mts).",
+              "Check the coupon and the NAVIDAD promotion code (scripts/stripe-setup-black-friday.mts).",
             ],
             dedupeSeconds: 6 * 3600,
           }).catch(() => false);

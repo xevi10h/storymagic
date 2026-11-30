@@ -87,11 +87,11 @@ async function ensureCoupon(id: string, name: string, wanted: string[], metadata
   }
 }
 
-const name = `Black Friday −${BLACK_FRIDAY_PERCENT_OFF} %`;
-await ensureCoupon(BLACK_FRIDAY_COUPON_ID, name, await productsOf(BLACK_FRIDAY_FORMATS), { meapica: "black-friday-2026" });
+const name = `Navidad −${BLACK_FRIDAY_PERCENT_OFF} %`;
+await ensureCoupon(BLACK_FRIDAY_COUPON_ID, name, await productsOf(BLACK_FRIDAY_FORMATS), { meapica: "christmas-2026" });
 // Gift vouchers (2026-11-21): applied directly by /api/gift-voucher/checkout (no promotion code).
 await ensureCoupon(BLACK_FRIDAY_VOUCHER_COUPON_ID, name, await productsOf(Object.values(VOUCHER_CATALOG_ITEMS)), {
-  meapica: "black-friday-2026-vouchers",
+  meapica: "christmas-2026-vouchers",
 });
 
 // ── Promotion code ───────────────────────────────────────────────────────────

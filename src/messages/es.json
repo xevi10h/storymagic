@@ -3884,17 +3884,17 @@
     }
   },
   "blackFriday": {
-    "label": "Black Friday −20 %",
+    "label": "Navidad −20 %",
     "from": "Desde <s>{was}</s> <b>{price}</b>",
     "price": "<s>{was}</s> <b>{price}</b>",
     "lowest30": "Precio más bajo de los últimos 30 días: {price}",
-    "panelDetail": "Black Friday: descuento aplicado al pagar, hasta el {date}. No acumulable con otros códigos.",
+    "panelDetail": "Oferta de Navidad: descuento aplicado al pagar, hasta el {date}. No acumulable con otros códigos.",
     "otherCode": "¿Tienes una tarjeta regalo u otro código?",
-    "ownCodeNote": "Escribe tu código en la página de pago. El −20 % de Black Friday no se acumula con otros códigos.",
+    "ownCodeNote": "Escribe tu código en la página de pago. El −20 % de Navidad no se acumula con otros códigos.",
     "backToOffer": "Volver al −20 %",
-    "linkCodeBeaten": "El −20 % de Black Friday mejora tu código {code} (no se acumulan): se aplica el −20 %.",
+    "linkCodeBeaten": "El −20 % de Navidad mejora tu código {code} (no se acumulan): se aplica el −20 %.",
     "linkCodeBetter": "Tu código {code} ahorra más que el −20 % (no se acumulan): se aplica tu código al pagar.",
-    "banner": "Black Friday: −20 % en su cuento hasta el {date}",
+    "banner": "Regalo de Navidad: −20 % en tu primer cuento hasta el {date}",
     "untilShort": "hasta el {date}"
   },
   "claimStory": {

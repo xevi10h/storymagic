@@ -426,6 +426,17 @@ este cuento en 3 días…" with a link to the privacy policy. The account email 
   two never stack on one order (on softcover the pack code wins, 15 € > 6,98 €).
 - Known gap: refunding the earning order does not revoke its code.
 
+## Christmas offer 2026: the Black Friday −20 % continues until 22-12 (owner 2026-11-30)
+
+- Same rules, same code path (`src/lib/black-friday.ts`): window extended to 2026-11-13 → 2026-12-22 (last printed order
+  for Reyes), one continuous campaign so the Omnibus reference stays the list price. Gift vouchers keep the 20 %.
+- Renamed in the UI from 30-11: banner "Regalo de Navidad: −20 % en tu primer cuento hasta el 22 de diciembre" (gift icon,
+  pine), labels "Navidad −20 %". Struck prices stay on the teasers: the Merchant feed sends `sale_price`, and Google checks
+  that the landing page shows it.
+- Stripe (live + test, created 2026-11-30): coupons `meapica_christmas_2026` (book formats) and
+  `meapica_christmas_2026_vouchers`, promotion code `NAVIDAD`, redeem_by 22-12 23:59 Madrid. The Black Friday objects
+  expire by themselves on 30-11 23:59. The offer reverts by itself on 23-12 00:00 Madrid.
+
 ## Black Friday 2026: −20 % on the first book (owner 2026-11-13)
 
 - **Offer:** 20 % off the book format line of a first book from deploy (13 Nov) to **30 Nov 23:59 Madrid**: PDF 9,90 → 7,92 €,

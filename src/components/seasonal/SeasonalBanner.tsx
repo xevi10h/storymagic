@@ -38,7 +38,7 @@ export default function SeasonalBanner({ serverToday }: { serverToday: string | 
   // Black Friday 20 % (src/lib/black-friday.ts) leads the banner inside its window.
   const blackFriday = isBlackFriday(today);
   // New message (Christmas → Reyes → PDF, Black Friday, or a new season) shows again once.
-  const id = `${giftSeason(today).christmasYear}:${state.kind}:${state.occasion}${blackFriday ? ":bf20" : ""}`;
+  const id = `${giftSeason(today).christmasYear}:${state.kind}:${state.occasion}${blackFriday ? ":xmas20" : ""}`;
   if (dismissed === id) return null;
 
   const cutoffText =
@@ -71,7 +71,7 @@ export default function SeasonalBanner({ serverToday }: { serverToday: string | 
           href={blackFriday ? "/create" : CHRISTMAS_DELIVERY_PATH}
           className={cx("group flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 pl-3.5 sm:pl-4", focusRing)}
         >
-          <span aria-hidden className="material-symbols-outlined !text-lg shrink-0 text-white/85" data-icon={blackFriday ? "sell" : state.kind === "physical" ? "local_shipping" : "download"} />
+          <span aria-hidden className="material-symbols-outlined !text-lg shrink-0 text-white/85" data-icon={blackFriday ? "redeem" : state.kind === "physical" ? "local_shipping" : "download"} />
           <span className="min-w-0">
             <span className="font-semibold">{main}</span>
             <span className="hidden text-white/75 md:inline"> · {more}</span>

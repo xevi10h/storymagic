@@ -3422,17 +3422,17 @@
     "verified": "Verified purchase"
   },
   "blackFriday": {
-    "label": "Black Friday −20 %",
+    "label": "Christmas −20 %",
     "from": "From <s>{was}</s> <b>{price}</b>",
     "price": "<s>{was}</s> <b>{price}</b>",
     "lowest30": "Lowest price in the last 30 days: {price}",
-    "panelDetail": "Black Friday: discount applied at payment, until {date}. Cannot be combined with other codes.",
+    "panelDetail": "Christmas offer: discount applied at payment, until {date}. Cannot be combined with other codes.",
     "otherCode": "Have a gift card or another code?",
-    "ownCodeNote": "Enter your code on the payment page. The Black Friday −20 % cannot be combined with other codes.",
+    "ownCodeNote": "Enter your code on the payment page. The Christmas −20 % cannot be combined with other codes.",
     "backToOffer": "Back to −20 %",
-    "linkCodeBeaten": "The Black Friday −20 % beats your code {code} (they cannot be combined): −20 % is applied.",
+    "linkCodeBeaten": "The Christmas −20 % beats your code {code} (they cannot be combined): −20 % is applied.",
     "linkCodeBetter": "Your code {code} saves more than −20 % (they cannot be combined): your code is applied at payment.",
-    "banner": "Black Friday: −20 % on their book until {date}",
+    "banner": "Christmas gift: −20 % on your first book until {date}",
     "untilShort": "until {date}"
   },
   "claimStory": {

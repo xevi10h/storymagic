@@ -168,6 +168,9 @@ Seller on invoices: Xavier Huix Trenco (autónomo), NIF 41649433K, Carrer Aribau
   `charge.dispute.created`); a NEW endpoint prints its signing secret once. **The last two events are
   new (2026-09-30): add them to the existing live + test endpoints (or re-run the script).**
 
+**Christmas offer (2026-11-30):** the window below now ends 2026-12-22 and points to `meapica_christmas_2026` /
+`meapica_christmas_2026_vouchers` / promotion code `NAVIDAD` (created on LIVE and TEST with the same setup script).
+
 **Black Friday 2026 (owner 2026-11-13, `src/lib/black-friday.ts` = single source of the window):** coupon
 `meapica_black_friday_2026` (20 % `percent_off`, `duration: once`, applies_to = the three book format Products resolved by
 lookup key `meapica_{digital_pdf,softcover,hardcover}`, so never extra copies / upgrades / vouchers; `redeem_by` =

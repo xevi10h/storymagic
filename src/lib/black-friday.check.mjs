@@ -45,29 +45,31 @@ assert.equal(blackFridayPriceCents(LIST.softcover) + 1990, 4782);
 assert.equal(isBlackFriday("2026-11-12"), false, "day before deploy");
 assert.equal(isBlackFriday("2026-11-13"), true, "deploy day");
 assert.equal(isBlackFriday("2026-11-27"), true);
-assert.equal(isBlackFriday("2026-11-30"), true, "last day");
-assert.equal(isBlackFriday("2026-12-01"), false, "reverts on 1 December");
+assert.equal(isBlackFriday("2026-11-30"), true, "Black Friday last day, Christmas offer goes on");
+assert.equal(isBlackFriday("2026-12-22"), true, "last day (Reyes printed cut-off)");
+assert.equal(isBlackFriday("2026-12-23"), false, "reverts on 23 December");
 assert.equal(isBlackFriday(null), false, "before hydration = list price");
-assert.equal(bookPriceToday(LIST.softcover, "2026-11-30"), 2792);
-assert.equal(bookPriceToday(LIST.softcover, "2026-12-01"), 3490);
+assert.equal(bookPriceToday(LIST.softcover, "2026-12-22"), 2792);
+assert.equal(bookPriceToday(LIST.softcover, "2026-12-23"), 3490);
 assert.equal(bookPriceToday(LIST.softcover, undefined), 3490);
 
 // ── Window: instants (checkout) in Europe/Madrid ────────────────────────────
 const at = (iso) => isBlackFridayAt(Date.parse(iso));
 assert.equal(at("2026-11-12T22:59:59Z"), false, "12 Nov 23:59:59 Madrid");
 assert.equal(at("2026-11-12T23:00:00Z"), true, "13 Nov 00:00 Madrid");
-assert.equal(at("2026-11-30T22:59:59Z"), true, "30 Nov 23:59:59 Madrid");
-assert.equal(at("2026-11-30T23:00:00Z"), false, "1 Dec 00:00 Madrid (still 30 Nov in UTC)");
-assert.equal(at("2026-11-30T23:30:00Z"), false, "1 Dec 00:30 Madrid");
+assert.equal(at("2026-11-30T23:00:00Z"), true, "1 Dec 00:00 Madrid: Christmas offer, no gap");
+assert.equal(at("2026-12-22T22:59:59Z"), true, "22 Dec 23:59:59 Madrid");
+assert.equal(at("2026-12-22T23:00:00Z"), false, "23 Dec 00:00 Madrid (still 22 Dec in UTC)");
+assert.equal(at("2026-12-22T23:30:00Z"), false, "23 Dec 00:30 Madrid");
 // The instants and the dates describe the same window.
 assert.equal(spainToday(BLACK_FRIDAY_STARTS_AT), BLACK_FRIDAY.from);
 assert.equal(spainToday(new Date(BLACK_FRIDAY_STARTS_AT.getTime() - 1000)), "2026-11-12");
 assert.equal(spainToday(BLACK_FRIDAY_ENDS_AT), BLACK_FRIDAY.to);
-assert.equal(spainToday(new Date(BLACK_FRIDAY_ENDS_AT.getTime() + 1000)), "2026-12-01");
+assert.equal(spainToday(new Date(BLACK_FRIDAY_ENDS_AT.getTime() + 1000)), "2026-12-23");
 
 // ── Machine-readable formats ────────────────────────────────────────────────
 // Google Merchant: YYYY-MM-DDThh:mm±hhmm/…, no seconds, offset without a colon, ≤ 51 chars.
-assert.equal(BLACK_FRIDAY_FEED_EFFECTIVE_DATE, "2026-11-13T00:00+0100/2026-11-30T23:59+0100");
+assert.equal(BLACK_FRIDAY_FEED_EFFECTIVE_DATE, "2026-11-13T00:00+0100/2026-12-22T23:59+0100");
 assert.ok(BLACK_FRIDAY_FEED_EFFECTIVE_DATE.length <= 51);
 assert.equal(Date.parse(BLACK_FRIDAY_VALID_FROM), BLACK_FRIDAY_STARTS_AT.getTime());
 assert.equal(Date.parse(BLACK_FRIDAY_VALID_UNTIL), BLACK_FRIDAY_ENDS_AT.getTime());

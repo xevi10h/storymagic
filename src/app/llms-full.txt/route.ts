@@ -3,7 +3,7 @@
 
 import { llmsFull } from "@/lib/llms";
 
-// Quotes this season's order-by dates, the Black Friday offer (ends 30 Nov 23:59) and the blog rows: rebuild hourly.
+// Quotes this season's order-by dates, the Black Friday offer (Christmas offer, ends 22 Dec 23:59) and the blog rows: rebuild hourly.
 export const revalidate = 3600;
 
 export async function GET() {

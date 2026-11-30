@@ -3902,17 +3902,17 @@
     }
   },
   "blackFriday": {
-    "label": "Black Friday −20 %",
+    "label": "Nadal −20 %",
     "from": "Des de <s>{was}</s> <b>{price}</b>",
     "price": "<s>{was}</s> <b>{price}</b>",
     "lowest30": "Preu més baix dels últims 30 dies: {price}",
-    "panelDetail": "Black Friday: descompte aplicat en pagar, fins al {date}. No acumulable amb altres codis.",
+    "panelDetail": "Oferta de Nadal: descompte aplicat en pagar, fins al {date}. No acumulable amb altres codis.",
     "otherCode": "Tens una targeta regal o un altre codi?",
-    "ownCodeNote": "Escriu el teu codi a la pàgina de pagament. El −20 % de Black Friday no s'acumula amb altres codis.",
+    "ownCodeNote": "Escriu el teu codi a la pàgina de pagament. El −20 % de Nadal no s'acumula amb altres codis.",
     "backToOffer": "Tornar al −20 %",
-    "linkCodeBeaten": "El −20 % de Black Friday millora el teu codi {code} (no s'acumulen): s'aplica el −20 %.",
+    "linkCodeBeaten": "El −20 % de Nadal millora el teu codi {code} (no s'acumulen): s'aplica el −20 %.",
     "linkCodeBetter": "El teu codi {code} estalvia més que el −20 % (no s'acumulen): s'aplica el teu codi en pagar.",
-    "banner": "Black Friday: −20 % en el seu conte fins al {date}",
+    "banner": "Regal de Nadal: −20 % en el teu primer conte fins al {date}",
     "untilShort": "fins al {date}"
   },
   "claimStory": {
