@@ -226,7 +226,7 @@ export class PreviewSession {
     }
     // Only now (the prepared sheet already carries it): a missing avatar fails the
     // preview instead of drawing a child the parent never approved.
-    const anchors = this.args.anchors ?? { avatar: await loadAvatarReference(this.args.avatarUrl) };
+    const anchors = this.args.anchors ?? { avatar: await loadAvatarReference(this.args.avatarUrl, this.bible) };
     const r = await renderChildSheet(this.bible, "preview", anchors, { label: this.label("") });
     this.costUsd += r.costUsd;
     const url = await this.args.upload("sheet-child", r.image, r.mime);

@@ -24,11 +24,14 @@ import {
   stageConfig,
   type BookImageAssets,
   type BookImagePlan,
+  type RenderedSheets,
   type SheetRefs,
 } from "./book-images";
 import { buildScenePrompt, label as promptLabel } from "./image-prompts";
+import type { ImageReference } from "./openai-image";
 import { buildMapGame, mapChecklist, type MapGame } from "./adventure-map";
-import { failsQa, judgeScenes, type QAResult, type QAScene, type QAVerdict } from "./qa-judge";
+import { checkSheetLook, failsQa, judgeScenes, type QAResult, type QAScene, type QAVerdict, type SheetLookCheck } from "./qa-judge";
+import { avatarLookFromBible } from "@/lib/avatar/anchor";
 import { CHILD_ID } from "./visual-assets";
 import { uploadGeneratedImage } from "@/lib/supabase/storage";
 import { classifyProviderError, ProviderUnavailableError } from "@/lib/fulfilment/provider-errors";
@@ -48,6 +51,8 @@ const QA_PASS_MIN_MS = 120_000;
 /** Kept between the last awaited call and the caller's hard deadline. */
 const SAFETY_MS = 15_000;
 const MAX_REPAIR_PASSES = 2;
+/** Final sheet renders per run before a look mismatch fails the run (see renderCheckedSheets). */
+const SHEET_LOOK_ATTEMPTS = 3;
 
 // ── Contract with the caller ─────────────────────────────────────────────────
 
@@ -148,9 +153,8 @@ async function ensureSheets(ctx: Ctx): Promise<boolean> {
   if (remaining(ctx) < SHEET_MIN_MS) return false;
 
   // Throws when the approved avatar exists but cannot be loaded: this run fails and the next one retries.
-  const avatar = await loadAvatarReference(state.plan.avatarUrl);
-  const sheets = await renderSheets(state.plan, "final", { avatar }, { label: `story ${state.storyId}`, deadline: callDeadline(ctx) });
-  ctx.costUsd += sheets.main.costUsd + (sheets.extra?.costUsd ?? 0);
+  const avatar = await loadAvatarReference(state.plan.avatarUrl, state.plan.bible);
+  const sheets = await renderCheckedSheets(ctx, avatar);
   const [mainUrl, extraUrl] = await Promise.all([
     uploadGeneratedImage(ctx.storage, folder(ctx), "sheet", sheets.main.image, sheets.main.mime),
     sheets.extra ? uploadGeneratedImage(ctx.storage, folder(ctx), "sheet-extra", sheets.extra.image, sheets.extra.mime) : Promise.resolve(null),
@@ -162,6 +166,37 @@ async function ensureSheets(ctx: Ctx): Promise<boolean> {
     extraSheet: sheets.extra ? { data: sheets.extra.image, mime: sheets.extra.mime } : null,
   };
   return true;
+}
+
+/**
+ * Final sheets whose child matches the parent's choices (eye colour, glasses).
+ * Every scene is judged against this sheet, so a wrong sheet is never stored:
+ * it is re-rendered while time allows, and after SHEET_LOOK_ATTEMPTS the run
+ * fails (backoff + operator alert) instead of printing the wrong child.
+ * A check that cannot run (API down) does not block: logged, sheet kept.
+ */
+async function renderCheckedSheets(ctx: Ctx, avatar: ImageReference | null): Promise<RenderedSheets> {
+  const { state } = ctx;
+  const look = avatarLookFromBible(state.plan.bible);
+  const problems: string[] = [];
+  for (let attempt = 1; ; attempt++) {
+    const sheets = await renderSheets(state.plan, "final", { avatar }, { label: `story ${state.storyId}`, deadline: callDeadline(ctx) });
+    ctx.costUsd += sheets.main.costUsd + (sheets.extra?.costUsd ?? 0);
+    let check: SheetLookCheck;
+    try {
+      check = await checkSheetLook(sheets.main.image, { eyeColor: look.eyeColor, glasses: look.glasses !== "none" });
+    } catch (err) {
+      console.warn(`[Final] story ${state.storyId}: sheet look check unavailable (${err instanceof Error ? err.message : err}) — sheet kept unchecked`);
+      return sheets;
+    }
+    ctx.costUsd += check.costUsd;
+    if (check.ok) return sheets;
+    problems.push(`#${attempt}: ${check.problems.join(", ")}`);
+    console.warn(`[Final] story ${state.storyId}: sheet attempt ${attempt} rejected (${check.problems.join(", ")})`);
+    if (attempt >= SHEET_LOOK_ATTEMPTS || remaining(ctx) < SHEET_MIN_MS) {
+      throw new Error(`character sheet does not match the chosen look after ${attempt} attempt(s): ${problems.join("; ")}`);
+    }
+  }
 }
 
 // ── Scenes + cover ───────────────────────────────────────────────────────────

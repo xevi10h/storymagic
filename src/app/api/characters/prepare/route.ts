@@ -191,7 +191,7 @@ async function renderPrep(
   try {
     // A prep without the approved avatar would be reused as the book's child sheet:
     // failing here makes the story render its own (with the avatar) instead.
-    const avatar = await loadAvatarReference(avatarUrl);
+    const avatar = await loadAvatarReference(avatarUrl, bible);
     const result = await renderChildSheet(bible, "preview", { avatar }, { label: `prep ${prepId.slice(0, 8)}`, deadline: started + 110_000 });
     const url = await uploadGeneratedImage(admin, `character-preps/${prepId}`, "sheet-child", result.image, result.mime);
     const { error } = await admin

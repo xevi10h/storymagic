@@ -47,6 +47,7 @@ import {
   type AvatarHairstyle,
   type AvatarSkinTone,
 } from "@/lib/avatar/manifest";
+import { composeAvatarAnchor } from "@/lib/avatar/anchor";
 import { describeError, fetchWithRetry } from "./net-retry";
 import type { QAVerdict } from "./qa-judge";
 
@@ -221,11 +222,26 @@ function avatarAssetPathOf(ref: string): string | null {
  * NEXT_PUBLIC_SITE_URL being reachable or already serving the latest assets. On
  * Vercel /public is not in the function bundle, so they are downloaded from the
  * site URL (avatarAssetUrl — never a request-derived host).
+ *
+ * With the Bible, a matrix avatar gets the eye/freckle/glasses overlays the
+ * parent saw in the builder (src/lib/avatar/anchor.ts): the bare base always has
+ * brown eyes and would contradict the Bible's eye colour.
  */
-export async function loadAvatarReference(ref: string | null | undefined): Promise<ImageReference | null> {
+export async function loadAvatarReference(
+  ref: string | null | undefined,
+  bible?: Pick<CharacterBible, "identity">,
+): Promise<ImageReference | null> {
   if (!ref) return null;
   if (/\.svg(\?|$)|\/svg\?/.test(ref)) return null;
   const assetPath = avatarAssetPathOf(ref);
+  if (assetPath && bible) {
+    try {
+      const composed = await composeAvatarAnchor(assetPath, bible);
+      if (composed) return { data: composed, mime: "image/png" };
+    } catch (err) {
+      throw new Error(`Approved avatar unavailable (${assetPath}): ${describeError(err)}`, { cause: err });
+    }
+  }
   if (assetPath) {
     const file = path.join(process.cwd(), "public", assetPath);
     try {

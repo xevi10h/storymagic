@@ -54,8 +54,13 @@ export function bibleHash(bible: CharacterBible): string {
   return sha256(JSON.stringify({ v: 1, description: bible.description, age: bible.age, gender: bible.gender, model: cfg.model, quality: cfg.quality }));
 }
 
+// anchor 2 (2026-11-30): the avatar anchor carries the eye/freckle/glasses overlays
+// (src/lib/avatar/anchor.ts). Bumping it stops ready preps rendered from the bare
+// brown-eyed base from being reused.
+const PREP_ANCHOR_VERSION = 2;
+
 export function prepFingerprint(hash: string, avatarRef: string | null, photoPath: string | null): string {
-  return sha256(JSON.stringify({ hash, avatarRef, photoPath }));
+  return sha256(JSON.stringify({ hash, avatarRef, photoPath, anchor: PREP_ANCHOR_VERSION }));
 }
 
 export function prepBible(traits: CharacterTraits): CharacterBible {

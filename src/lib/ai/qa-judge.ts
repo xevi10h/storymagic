@@ -688,3 +688,63 @@ export async function judgeScenes(args: {
     };
   }
 }
+
+// ── Sheet look gate ──────────────────────────────────────────────────────────
+//
+// Every scene is judged AGAINST the sheet, so a sheet that already drew the
+// wrong child passes every scene check (incident 2026-11-29: blue eyes chosen,
+// brown-eyed sheet, 13 brown-eyed pages, all "consistent"). This checks the
+// sheet itself against the parent's choices, before any scene is paid for.
+
+export type SheetEyeColour = "brown" | "blue" | "green" | "hazel" | "grey" | "unclear";
+
+export interface SheetLookCheck {
+  ok: boolean;
+  eyes: SheetEyeColour;
+  glasses: boolean;
+  problems: string[];
+  costUsd: number;
+}
+
+/** Eye colours on the sheet that contradict the parent's choice (light vs dark is what the eye can see). */
+const EYES_REJECTED: Record<string, SheetEyeColour[]> = {
+  brown: ["blue", "green", "grey"],
+  "brown-dark": ["blue", "green", "grey"],
+  blue: ["brown"],
+  gray: ["brown"],
+  green: ["brown", "blue"],
+  hazel: ["blue", "grey"],
+};
+
+/**
+ * Does THE CHILD on the sheet have the chosen eye colour and glasses? Throws when
+ * the check cannot run (the caller decides whether that blocks).
+ */
+export async function checkSheetLook(sheet: Buffer, look: { eyeColor: string; glasses: boolean }): Promise<SheetLookCheck> {
+  const key = openAIKey();
+  if (!key) throw new Error("OPENAI_API_KEY missing");
+  const meter: Meter = { costUsd: 0 };
+  const uri = await toDataUri(sheet, MAX_EDGE);
+  const answer = await callJson<{ eyes: SheetEyeColour; glasses: boolean }>(
+    key,
+    anatomyModel(),
+    [
+      {
+        type: "text",
+        text:
+          "This is a character model sheet for a children's book. Look ONLY at THE CHILD (the human child, not animals, toys or other characters), " +
+          "especially the close-up faces where the eyes are largest. Answer what you SEE, not what would be typical.\n" +
+          '"eyes": the colour of the child\'s irises: "brown" (any brown, amber-brown, near-black), "blue", "green", "hazel" (green-brown mix), "grey" (grey or blue-grey), or "unclear" if the irises cannot be seen.\n' +
+          '"glasses": true if the child wears glasses.',
+      },
+      image(uri),
+    ],
+    { name: "sheet_look", schema: obj({ eyes: { type: "string", enum: ["brown", "blue", "green", "hazel", "grey", "unclear"] }, glasses: bool }) },
+    "sheet look",
+    meter,
+  );
+  const problems: string[] = [];
+  if ((EYES_REJECTED[look.eyeColor] ?? []).includes(answer.eyes)) problems.push(`eyes look ${answer.eyes}, parent chose ${look.eyeColor}`);
+  if (answer.glasses !== look.glasses) problems.push(look.glasses ? "glasses missing" : "glasses drawn but not chosen");
+  return { ok: problems.length === 0, eyes: answer.eyes, glasses: answer.glasses, problems, costUsd: Math.round(meter.costUsd * 10000) / 10000 };
+}
