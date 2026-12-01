@@ -196,7 +196,8 @@ clean): run `STRIPE_KEY=<live key> npx tsx --tsconfig tsconfig.json scripts/stri
   date corrects it after hydration (the layout never reads headers; dev `?now=` is applied client-side after hydration). Everything reverts on 1 Dec 00:00 Madrid without a deploy (pages hourly ISR,
   `/llms.txt` + `/llms-full.txt` moved to hourly, feeds hourly, coupon `redeem_by`).
 - Pre-applied in `/api/checkout` (first book only: never reorders / post-purchase offers / `ownCode`) through
-  `orderPromoCandidates`: the eligible code with the biggest saving on the book line goes first, the others are fallbacks
+  `checkoutPromotions` (`src/lib/checkout/promotions.ts`, also behind `GET /api/checkout/promotion`, which tells the order
+  screen when the buyer's Pack Reyes code wins so softcover shows 19,90 €) and `orderPromoCandidates`: the eligible code with the biggest saving on the book line goes first, the others are fallbacks
   when Stripe refuses one (softcover: Pack Reyes 15 € > friend referral 10 € > BF 6,98 € > creator 10 %; hardcover:
   referral 10 € > BF 9,98 € > creator; PDF: BF > creator). Creator link + BF: BF is applied and
   `metadata.creator_code` = the creator's code, so `recordOrderPromotion` still books the commission (10 % of the paid

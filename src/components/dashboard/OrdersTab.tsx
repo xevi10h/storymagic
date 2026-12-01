@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Sheet from "@/components/create/Sheet";
@@ -590,8 +590,25 @@ export function ReorderSheet({
 }) {
   const t = useTranslations("dashboard");
   const tPricing = useTranslations("pricing");
+  const tPurchase = useTranslations("crear.purchase");
   const locale = useLocale();
   const [format, setFormat] = useState<PhysicalFormat>("hardcover");
+  // The buyer's own Pack Reyes code, when /api/checkout pre-applies it on softcover (never with an offer).
+  const [packReyesCode, setPackReyesCode] = useState<string | null>(null);
+  useEffect(() => {
+    if (!storyId || offer) return;
+    let cancelled = false;
+    fetch("/api/checkout/promotion")
+      .then((res) => (res.ok ? (res.json() as Promise<{ packReyes?: string | null }>) : null))
+      .then((data) => {
+        if (!cancelled) setPackReyesCode(data?.packReyes ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [storyId, offer]);
+  const packReyes = offer ? null : packReyesCode;
   // Preselect on every open (extra copy: the format of the book they bought).
   const [openedFor, setOpenedFor] = useState<string | null>(null);
   if (storyId !== openedFor) {
@@ -638,7 +655,8 @@ export function ReorderSheet({
     }
   }
 
-  const priceOf = (f: PhysicalFormat) => (offer ? offerPrice(offer.offer, f) : PRICING[f].price);
+  const priceOf = (f: PhysicalFormat) =>
+    offer ? offerPrice(offer.offer, f) : f === "softcover" && packReyes ? SECOND_BOOK_PRICE_CENTS : PRICING[f].price;
   const price = formatPrice(priceOf(format), locale);
   const upgrade = offer?.offer === "pdf_upgrade";
   const until = offer?.expiresAt
@@ -700,12 +718,17 @@ export function ReorderSheet({
               <span className="min-w-0">
                 <span className="block font-display text-[15px] font-semibold text-ink">{tPricing(`${f}.label`)}</span>
                 <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{tPricing(`${f}.description`)}</span>
+                {f === "softcover" && packReyes && (
+                  <span className="mt-1 block text-xs font-semibold leading-snug text-success" data-testid="reorder-pack-reyes">
+                    {tPurchase("packReyesApplied", { code: packReyes })}
+                  </span>
+                )}
               </span>
               <span className="shrink-0 text-right">
                 <span className="block font-display text-base font-semibold tabular-nums text-brand-deep">
                   {formatPrice(priceOf(f), locale)}
                 </span>
-                {offer && (
+                {(offer || (f === "softcover" && packReyes)) && (
                   <span className="block text-[11px] tabular-nums text-ink-muted">
                     {t.rich("reorder.normalPrice", { price: formatPrice(PRICING[f].price, locale), s: (chunks) => <s>{chunks}</s> })}
                   </span>

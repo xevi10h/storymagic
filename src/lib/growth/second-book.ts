@@ -106,19 +106,25 @@ export async function secondBookCodesForOrders(supabase: FulfilmentClient, order
   return out;
 }
 
+/** A buyer's own usable code: the text they were sent and the Stripe promotion code to pre-apply. */
+export interface BuyerSecondBookCode {
+  code: string;
+  promotionCodeId: string;
+}
+
 /**
- * The buyer's own usable code (promo_…) to pre-apply on a softcover checkout, or null.
+ * The buyer's own usable code to pre-apply on a softcover checkout, or null.
  * Matched by account or email. Fail soft: null on any error (never blocks a checkout).
  */
 export async function secondBookPromotionForBuyer(
   supabase: FulfilmentClient,
   buyer: { userId: string; email: string | null | undefined },
-): Promise<string | null> {
+): Promise<BuyerSecondBookCode | null> {
   const email = normalizeEmail(buyer.email);
   const usable = (column: "user_id" | "email", value: string) =>
     supabase
       .from("second_book_codes")
-      .select("stripe_promotion_code_id")
+      .select("code, stripe_promotion_code_id")
       .eq(column, value)
       .not("stripe_promotion_code_id", "is", null)
       .is("redeemed_order_id", null)
@@ -131,5 +137,6 @@ export async function secondBookPromotionForBuyer(
     console.warn("[second-book] Buyer lookup failed:", failed.error.message);
     return null;
   }
-  return results.flatMap((r) => r.data ?? [])[0]?.stripe_promotion_code_id ?? null;
+  const row = results.flatMap((r) => r.data ?? [])[0];
+  return row?.stripe_promotion_code_id ? { code: row.code, promotionCodeId: row.stripe_promotion_code_id } : null;
 }

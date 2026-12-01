@@ -421,6 +421,17 @@ este cuento en 3 días…" with a link to the privacy policy. The account email 
   delivered emails (commercial block, only with the unsubscribe link), the success page and each order in "Mi cuenta".
 - **Applied by itself** at checkout when the holder (same account or email) picks softcover and is not typing their own code
   nor holding a voucher/creator credit; it beats a /r link code.
+- **Shown on the order screen (2026-12-01, after a buyer could not see their code):** when the signed-in buyer holds a
+  usable code, the softcover row shows ~~34,90 €~~ **19,90 €** IVA incluido + "Tu código X del 2.º libro se aplica
+  automáticamente al pagar", and the CTA, sticky bar and consent sheet use 19,90 € (+ add-ons at full price). Same rule as
+  the checkout: `checkoutPromotions` (`src/lib/checkout/promotions.ts`) serves both `/api/checkout` and
+  `GET /api/checkout/promotion` (`{ packReyes: code | null }`, private no-store, fails soft to null). "¿Tienes otro
+  código?" drops it to the list price, with a "Usar mi código X" button back; the "2.º libro a 19,90 €" earning line is
+  hidden on that softcover choice (a book paid with a pack code earns none). Outside the Christmas window (23 Dec – 6 Jan)
+  it still shows, with the other-code button. If Stripe refuses the code the checkout falls back (−20 % / list price) and
+  the operator gets a `checkout-second-book-refused` alert. The "Comprar otra copia" sheet (Mi cuenta, no post-purchase
+  offer) shows the same 19,90 € + code line on softcover. Dev fixture: `/es/dev/purchase?packReyes=MEARTEST`; e2e:
+  `e2e/paywall.spec.ts` "Pack Reyes code".
 - **Before purchase:** a paywall line ("Con este libro, el 2.º en tapa blanda te sale a 19,90 € IVA incluido") and the season
   banner (from 1 Nov). Since 2026-11-13 Black Friday is its own offer (below); the pack runs alongside it unchanged and the
   two never stack on one order (on softcover the pack code wins, 15 € > 6,98 €).

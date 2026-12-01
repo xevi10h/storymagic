@@ -39,6 +39,7 @@ import type { StoryUpsell } from "@/lib/upsell";
 import { trackEvent } from "@/lib/tracking/consent";
 import { normalizeCode, REFERRAL_COOKIE } from "@/lib/promo-codes";
 import { blackFridayPriceCents } from "@/lib/black-friday";
+import { SECOND_BOOK_PRICE_CENTS } from "@/lib/second-book";
 import { SalePrice, useBlackFriday } from "@/components/seasonal/SalePrice";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -105,9 +106,16 @@ export default function PreviewPage() {
   const price = useCallback((cents: number) => formatPrice(cents, locale), [locale]);
   // Book line price today: the Black Friday price inside the window (src/lib/black-friday.ts).
   const blackFriday = useBlackFriday();
+  // The buyer's own Pack Reyes code when /api/checkout would pre-apply it on softcover (19,90 €).
+  const [packReyesCode, setPackReyesCode] = useState<string | null>(null);
   const bookPrice = useCallback(
-    (f: BookFormat) => (blackFriday ? blackFridayPriceCents(PRICING[f].price) : PRICING[f].price),
-    [blackFriday],
+    (f: BookFormat) =>
+      f === "softcover" && packReyesCode
+        ? SECOND_BOOK_PRICE_CENTS
+        : blackFriday
+          ? blackFridayPriceCents(PRICING[f].price)
+          : PRICING[f].price,
+    [blackFriday, packReyesCode],
   );
   const { storyId } = useParams<{ storyId: string }>();
   const router = useRouter();
@@ -174,6 +182,21 @@ export default function PreviewPage() {
     story?.status === "preview" && (previewOutdated || !(story.generated_text as { imagePlan?: unknown }).imagePlan);
   const isPreviewMode = story?.status === "preview";
   const isFullyReady = story?.status === "ready" || story?.status === "ordered";
+
+  // Pack Reyes price on the order screen (401 → none): asked again when the buyer signs in (guest → account).
+  useEffect(() => {
+    if (!isPreviewMode) return;
+    let cancelled = false;
+    fetch("/api/checkout/promotion")
+      .then((res) => (res.ok ? (res.json() as Promise<{ packReyes?: string | null }>) : null))
+      .then((data) => {
+        if (!cancelled) setPackReyesCode(data?.packReyes ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isPreviewMode, user?.id, user?.email]);
 
   // Post-purchase offer on the owner's finished book (PDF → printed, or an extra
   // copy within 60 days). Decided server-side; /api/checkout re-checks it.
@@ -277,7 +300,7 @@ export default function PreviewPage() {
   }, [selectedFormatRequiresShipping]);
 
   const subtotal =
-    // "¿Tienes otro código?" drops the pre-applied Black Friday code: the list price until their code applies.
+    // "¿Tienes otro código?" drops the pre-applied code (Black Friday, Pack Reyes): the list price until theirs applies.
     (ownCode ? PRICING[format].price : bookPrice(format)) +
     Array.from(addons).reduce((sum, id) => sum + addonPrice(id, format), 0);
 
@@ -752,6 +775,7 @@ export default function PreviewPage() {
                 onUseOwnCode={() => setOwnCode(true)}
                 ownCode={ownCode}
                 onCancelOwnCode={() => setOwnCode(false)}
+                packReyesCode={packReyesCode}
                 devTools={
                   isMockMode ? (
                     <div data-dev-tools className="mt-4 rounded-lg border border-dashed border-amber-400 bg-amber-50 p-3">
@@ -940,6 +964,8 @@ export default function PreviewPage() {
                     {/* Price first: the 19px CTA leaves ~110px at 360, so truncation eats the label, not the price */}
                     <span className="tabular-nums">{price(subtotal)}</span> · {tPricing(`${format}.label`)}
                   </>
+                ) : packReyesCode && !ownCode ? (
+                  tPurchase("stickyFrom", { price: price(SECOND_BOOK_PRICE_CENTS) })
                 ) : (
                   <SalePrice listCents={PRICING.softcover.price} variant="from">
                     {tPurchase("stickyFrom", { price: price(PRICING.softcover.price) })}

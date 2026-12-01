@@ -1568,6 +1568,8 @@
       "otherCode": "Tens un altre codi?",
       "ownCodeNote": "Escriu el teu codi a la pàgina de pagament.",
       "secondBookPromo": "Amb aquest llibre, el 2n en tapa tova et surt a {price} IVA inclòs (codi vàlid fins al {until})",
+      "packReyesApplied": "El teu codi {code} del 2n llibre s'aplica automàticament en pagar.",
+      "packReyesBack": "Fer servir el meu codi {code}",
       "insideTitle": "Per dins",
       "insideOpenScene": "Veure l'escena {n}",
       "insideMore": "il·lustracions més",

@@ -8,13 +8,9 @@ import { purchaseEligibility } from "@/lib/fulfilment/logic";
 import { buildCheckoutSession, checkoutOffer } from "@/lib/checkout/session";
 import { CONSENT_COOKIE, GA_SESSION_COOKIE, UTM_COOKIE, consentAllows, parseConsent } from "@/lib/tracking/consent";
 import { gaClientId, gaSessionId } from "@/lib/tracking/ga4-mp";
-import { buyerHasOwnCode, referralForCheckout } from "@/lib/growth/referrals";
-import { secondBookPromotionForBuyer } from "@/lib/growth/second-book";
-import { getPromotionSetup } from "@/lib/growth/stripe-promotions";
-import { canPreApplyReferral, REFERRAL_COOKIE, REFERRAL_DISCOUNT_CENTS } from "@/lib/promo-codes";
-import { SECOND_BOOK_DISCOUNT_CENTS } from "@/lib/second-book";
-import { blackFridayDiscountCents, isBlackFridayAt, orderPromoCandidates } from "@/lib/black-friday";
-import { CREATOR_AUDIENCE_PERCENT_OFF, CREATOR_CODE_METADATA_KEY } from "@/lib/creators";
+import { checkoutPromotions, referralCookie } from "@/lib/checkout/promotions";
+import { REFERRAL_COOKIE } from "@/lib/promo-codes";
+import { CREATOR_CODE_METADATA_KEY } from "@/lib/creators";
 import { alertOperator } from "@/lib/fulfilment/alerts";
 import { isTemplateAvailable } from "@/lib/create-store";
 
@@ -190,38 +186,17 @@ export async function POST(request: Request) {
     }
     const offer = checkoutOffer({ orders: offerOrders, userId: user.id, storyId, format, isReorder, catalog, now: Date.now() });
 
-    // Which code to pre-apply (Stripe takes ONE per session, so codes never stack). Candidates:
-    //  - /r/<code> cookie: a friend's referral code (10 €, printed book) or a creator's audience
-    //    code (10 %, any format), never the buyer's own code; unknown / not live codes are ignored.
-    //  - Pack Reyes: the buyer's own 19,90 € softcover code (15 € off).
-    //  - Black Friday (src/lib/black-friday.ts): 20 % on the book line of a FIRST book, inside the
-    //    window (checked here by instant) and only if the coupon exists on this Stripe account.
-    // The biggest saving goes first, the others are fallbacks if Stripe refuses it (used up,
-    // expired…). Nothing is pre-applied when the buyer asked to type their own code ("¿Tienes otro
-    // código?"): a pre-applied code hides Stripe's code field.
-    const refCookie = request.headers
-      .get("cookie")
-      ?.split(/;\s*/)
-      .find((c) => c.startsWith(`${REFERRAL_COOKIE}=`))
-      ?.slice(REFERRAL_COOKIE.length + 1);
+    // Which code to pre-apply (src/lib/checkout/promotions.ts, same rule as the order screen's price).
     const ownCode = body.ownCode === true;
     const fulfilment = createFulfilmentClient();
-    // Link codes and Pack Reyes are skipped when the buyer holds a code of their own (unredeemed
-    // gift voucher they bought, creator credit): a pre-applied code would hide Stripe's field.
-    const holdsOwnCode = ownCode ? false : await buyerHasOwnCode(fulfilment, user.email);
-    const referral = ownCode ? null : await referralForCheckout(fulfilment, refCookie);
-    const linkEligible =
-      !!referral && canPreApplyReferral(referral, { userId: user.id, email: user.email, format, ownCode, holdsOwnCode });
-    const listCents = PRICING[format].price;
-    const secondBookPromo =
-      format === "softcover" && !ownCode && !holdsOwnCode
-        ? await secondBookPromotionForBuyer(fulfilment, { userId: user.id, email: user.email })
-        : null;
-    // Black Friday is the price the order screen shows, so it is pre-applied for voucher / credit
-    // holders too: they reach Stripe's code field through "¿Tienes una tarjeta regalo u otro
-    // código?", which every buyer sees during the window (PurchasePanel).
-    const blackFridayEligible = !ownCode && !isReorder && !offer && isBlackFridayAt(Date.now());
-    const blackFridayPromo = blackFridayEligible ? (await getPromotionSetup()).blackFriday : null;
+    const { candidates, referral, linkEligible, blackFridayEligible, blackFridayPromo } = await checkoutPromotions(fulfilment, {
+      user: { id: user.id, email: user.email },
+      format,
+      ownCode,
+      firstBook: !isReorder && !offer,
+      refCookie: referralCookie(request),
+      now: Date.now(),
+    });
     if (blackFridayEligible && !blackFridayPromo) {
       // The order screen shows the Black Friday price: without the Stripe objects buyers would pay the list price.
       await alertOperator(fulfilment, {
@@ -231,20 +206,6 @@ export async function POST(request: Request) {
         dedupeSeconds: 6 * 3600,
       }).catch(() => false);
     }
-    const candidates = orderPromoCandidates([
-      secondBookPromo ? { kind: "second_book", promotionCodeId: secondBookPromo, savingCents: SECOND_BOOK_DISCOUNT_CENTS } : null,
-      linkEligible && referral
-        ? {
-            kind: referral.kind,
-            promotionCodeId: referral.stripe_promotion_code_id,
-            savingCents:
-              referral.kind === "creator" ? Math.round((listCents * CREATOR_AUDIENCE_PERCENT_OFF) / 100) : REFERRAL_DISCOUNT_CENTS,
-          }
-        : null,
-      blackFridayPromo
-        ? { kind: "black_friday", promotionCodeId: blackFridayPromo, savingCents: blackFridayDiscountCents(listCents) }
-        : null,
-    ]);
     // A creator's follower keeps counting for the creator when a bigger code (Black Friday) wins:
     // the webhook attributes the order from this metadata (recordOrderPromotion). Only when the
     // creator code itself was eligible (so never the creator's own purchase).
@@ -310,6 +271,18 @@ export async function POST(request: Request) {
             lines: [
               `Stripe refused ${failed.promotionCodeId} on a ${format} checkout: ${reason}`,
               "Check the coupon and the NAVIDAD promotion code (scripts/stripe-setup-black-friday.mts).",
+            ],
+            dedupeSeconds: 6 * 3600,
+          }).catch(() => false);
+        }
+        if (failed.kind === "second_book") {
+          // The order screen showed this buyer 19,90 € (GET /api/checkout/promotion): a refusal charges more than shown.
+          await alertOperator(fulfilment, {
+            key: "checkout-second-book-refused",
+            subject: "Pack Reyes code refused at checkout",
+            lines: [
+              `Stripe refused ${failed.promotionCodeId} for buyer ${user.id}: ${reason}`,
+              "The order screen showed the 19,90 € price. Check that promotion code and the meapica_second_book_softcover coupon.",
             ],
             dedupeSeconds: 6 * 3600,
           }).catch(() => false);

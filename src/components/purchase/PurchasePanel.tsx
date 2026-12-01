@@ -24,6 +24,7 @@ import { CODE_PREFIX, REFERRAL_DISCOUNT_CENTS } from "@/lib/promo-codes";
 import { BLACK_FRIDAY, blackFridayDiscountCents, blackFridayPriceCents, lowestPrice30Days } from "@/lib/black-friday";
 import { useBlackFriday, useBlackFridayEnd, useToday } from "@/components/seasonal/SalePrice";
 import { guaranteeCopy } from "@/components/seasonal/guarantee";
+import { SECOND_BOOK_PRICE_CENTS } from "@/lib/second-book";
 
 /**
  * false (owner decision 2026-11-17): the PDF is a visible third row, "Empieza por el PDF", with
@@ -85,6 +86,11 @@ interface PurchasePanelProps {
    */
   ownCode?: boolean;
   onCancelOwnCode?: () => void;
+  /**
+   * The buyer's own Pack Reyes code, when /api/checkout pre-applies it on softcover
+   * (GET /api/checkout/promotion): softcover shows 19,90 €, unless `ownCode`.
+   */
+  packReyesCode?: string | null;
   /** Cover + the illustrated preview scenes, as thumbnails that open that page in the viewer. */
   insidePages?: InsidePage[];
   /** Illustrated scenes still to come (shown as "+N" after the thumbnails). */
@@ -128,6 +134,7 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
     onUseOwnCode,
     ownCode = false,
     onCancelOwnCode,
+    packReyesCode = null,
     insidePages = [],
     scenesToCome = 0,
     onOpenPage,
@@ -155,8 +162,16 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
   const promise = useArrivalPromise(format);
   const secondBookPromo = useSecondBookPromo();
   const extraSelected = addons.has("extra_copy");
-  // What the buyer pays for each format today (Black Friday price inside the window).
-  const bookPrice = (key: BookFormat) => (blackFriday ? blackFridayPriceCents(PRICING[key].price) : PRICING[key].price);
+  // Pack Reyes code pre-applied on softcover (beats every other code there); none while typing their own.
+  const packReyes = ownCode ? null : packReyesCode;
+  const packReyesSelected = format === "softcover" && !!packReyesCode;
+  // What the buyer pays for each format today (Pack Reyes on softcover, else the Black Friday price inside the window).
+  const bookPrice = (key: BookFormat) =>
+    key === "softcover" && packReyes
+      ? SECOND_BOOK_PRICE_CENTS
+      : blackFriday
+        ? blackFridayPriceCents(PRICING[key].price)
+        : PRICING[key].price;
   const gap = bookPrice("hardcover") - bookPrice("softcover");
 
   const rows: BookFormat[] = PDF_AS_LINK
@@ -171,6 +186,12 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
   // Black Friday 20 % on printed books; a creator's 10 % never does.
   const linkCodeWins =
     !!shownLinkCode && shownLinkCode.code.startsWith(CODE_PREFIX) && REFERRAL_DISCOUNT_CENTS > blackFridayDiscountCents(PRICING[format].price);
+  // "Back" from typing their own code: to the Pack Reyes price on softcover, else to the −20 %.
+  const backFromOwnCode = (
+    <button type="button" onClick={onCancelOwnCode} className={CODE_BUTTON}>
+      {packReyesSelected ? t("packReyesBack", { code: packReyesCode }) : tBf("backToOffer")}
+    </button>
+  );
 
   return (
     <div id="checkout-section" className="scroll-mt-[calc(var(--creation-header-h,56px)+12px)]">
@@ -320,7 +341,12 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="font-display text-base font-bold text-create-text-dark">{digital ? t("pdfFirstStep") : tPricing(`${key}.label`)}</span>
-                    {blackFriday ? (
+                    {key === "softcover" && packReyes ? (
+                      <span className="whitespace-nowrap text-base tabular-nums" data-testid="pack-reyes-price">
+                        <s className="mr-1.5 text-[13px] text-create-text-sub decoration-1">{price(PRICING[key].price)}</s>
+                        <span className="font-bold text-secondary">{price(SECOND_BOOK_PRICE_CENTS)}</span>
+                      </span>
+                    ) : blackFriday ? (
                       <span className="whitespace-nowrap text-base tabular-nums" data-testid={`sale-${key}`}>
                         <s className="mr-1.5 text-[13px] text-create-text-sub decoration-1">{price(lowestPrice30Days(PRICING[key].price))}</s>
                         <span className="font-bold text-secondary">{price(blackFridayPriceCents(PRICING[key].price))}</span>
@@ -344,10 +370,16 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
                     <span className="shrink-0 text-create-text-sub">{tPricing("vatIncluded")}</span>
                   </span>
                   {/* Omnibus (RDL 24/2021): the lowest price of the 30 days before the reduction. */}
-                  {blackFriday && (
-                    <span className="mt-0.5 block text-[11px] leading-snug text-create-text-sub" data-testid={`lowest30-${key}`}>
-                      {tBf("lowest30", { price: price(lowestPrice30Days(PRICING[key].price)) })}
+                  {key === "softcover" && packReyes ? (
+                    <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-success" data-testid="pack-reyes-note">
+                      {t("packReyesApplied", { code: packReyes })}
                     </span>
+                  ) : (
+                    blackFriday && (
+                      <span className="mt-0.5 block text-[11px] leading-snug text-create-text-sub" data-testid={`lowest30-${key}`}>
+                        {tBf("lowest30", { price: price(lowestPrice30Days(PRICING[key].price)) })}
+                      </span>
+                    )
                   )}
                   {/* True by construction: the pdf_upgrade offer (lib/upsell.ts) sells the first printed copy
                       at these fixed prices (list price minus the PDF), no time limit, whatever sale is on. */}
@@ -414,7 +446,7 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
             </p>
           )
         )}
-        {!isDigital && secondBookPromo && (
+        {!isDigital && secondBookPromo && !(packReyesSelected && packReyes) && (
           <p className="flex items-start gap-2 pt-1 font-semibold text-create-text-dark" data-testid="second-book-promo">
             <span aria-hidden className="material-symbols-outlined mt-px text-[17px] text-brand-text" data-icon="auto_stories" />
             {secondBookPromo}
@@ -468,11 +500,13 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
         <p className="mt-1 text-center text-xs text-create-text-sub" data-testid="code-note">
           {ownCode ? (
             <>
-              {tBf("ownCodeNote")}{" "}
-              <button type="button" onClick={onCancelOwnCode} className={CODE_BUTTON}>
-                {tBf("backToOffer")}
-              </button>
+              {tBf("ownCodeNote")} {backFromOwnCode}
             </>
+          ) : packReyesSelected ? (
+            /* The Pack Reyes code (shown on the row) is what applies here, not the −20 % or a link code. */
+            <button type="button" onClick={onUseOwnCode} className={CODE_BUTTON}>
+              {tBf("otherCode")}
+            </button>
           ) : (
             <>
               <span className="block">{tBf("panelDetail", { date: blackFridayEnd })}</span>
@@ -485,6 +519,19 @@ const PurchasePanel = forwardRef<HTMLButtonElement, PurchasePanelProps>(function
                 {tBf("otherCode")}
               </button>
             </>
+          )}
+        </p>
+      ) : packReyesSelected ? (
+        /* Pack Reyes runs to 6 Jan, after the Christmas offer: its pre-applied code hides Stripe's code field too. */
+        <p className="mt-1 text-center text-xs text-create-text-sub" data-testid="code-note">
+          {ownCode ? (
+            <>
+              {t("ownCodeNote")} {backFromOwnCode}
+            </>
+          ) : (
+            <button type="button" onClick={onUseOwnCode} className={CODE_BUTTON}>
+              {t("otherCode")}
+            </button>
           )}
         </p>
       ) : (

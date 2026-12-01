@@ -1510,6 +1510,8 @@
       "otherCode": "Vous avez un autre code ?",
       "ownCodeNote": "Saisissez votre code sur la page de paiement.",
       "secondBookPromo": "Avec ce livre, le 2e en couverture souple est à {price} TVA incluse (code valable jusqu'au {until})",
+      "packReyesApplied": "Votre code {code} du 2e livre est appliqué automatiquement au paiement.",
+      "packReyesBack": "Utiliser mon code {code}",
       "insideTitle": "À l'intérieur",
       "insideOpenScene": "Voir la scène {n}",
       "insideMore": "illustrations de plus",

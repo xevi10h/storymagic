@@ -49,7 +49,7 @@ function story(withPlan: boolean) {
   };
 }
 
-async function mockApi(page: Page, opts: { withPlan: boolean; checkoutError?: string }) {
+async function mockApi(page: Page, opts: { withPlan: boolean; checkoutError?: string; packReyes?: string }) {
   const checkoutBodies: Record<string, unknown>[] = [];
   await page.route(/\/auth\/v1\//, (route: Route) =>
     route.request().url().includes("/user") ? route.fulfill({ json: USER }) : route.fulfill({ json: session() }),
@@ -58,6 +58,7 @@ async function mockApi(page: Page, opts: { withPlan: boolean; checkoutError?: st
     const url = new URL(route.request().url());
     if (url.pathname === `/api/stories/${STORY_ID}`) return route.fulfill({ json: story(opts.withPlan) });
     if (url.pathname === `/api/stories/${STORY_ID}/share`) return route.fulfill({ json: { path: "/es/preview/token" } });
+    if (url.pathname === "/api/checkout/promotion") return route.fulfill({ json: { packReyes: opts.packReyes ?? null } });
     if (url.pathname === "/api/checkout") {
       checkoutBodies.push(route.request().postDataJSON());
       if (opts.checkoutError) return route.fulfill({ status: 409, json: { error: opts.checkoutError } });
@@ -308,6 +309,44 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
     });
   });
 }
+
+// Pack Reyes (2026-12-01): a buyer holding a usable code sees the 19,90 € /api/checkout will apply
+// (GET /api/checkout/promotion), on the row, the button and the sticky bar; "otro código" drops it.
+test.describe("pack reyes mobile", () => {
+  test.use(VIEWPORTS.mobile);
+  test("Pack Reyes code: 19,90 € on softcover before Stripe", async ({ page }) => {
+    const errors = trackErrors(page);
+    const bodies = await mockApi(page, { withPlan: true, packReyes: "MEARTEST123" });
+    await page.goto(`/es/create/${STORY_ID}/preview?now=2026-12-01`);
+    await section(page).waitFor();
+    await expect(page.getByTestId("sticky-buy")).toContainText(/desde 19,90\s*€/i);
+    await section(page).scrollIntoViewIfNeeded();
+    await format(page, "softcover").click();
+    await expect(page.getByTestId("pack-reyes-price")).toContainText(/34,90\s*€\s*19,90\s*€/);
+    await expect(page.getByTestId("pack-reyes-note")).toHaveText("Tu código MEARTEST123 del 2.º libro se aplica automáticamente al pagar.");
+    await expect(format(page, "softcover")).toContainText("IVA incluido");
+    await expect(page.getByTestId("second-book-promo")).toHaveCount(0);
+    await expect(mainCta(page)).toContainText(/19,90\s*€/);
+    await extra(page).click();
+    await expect(mainCta(page)).toContainText(/39,80\s*€/); // the extra copy stays at full price
+    await extra(page).click();
+    await page.screenshot({ path: `${SHOTS}/es-mobile-pack-reyes.png`, fullPage: true });
+    // Hardcover unchanged (Christmas −20 %).
+    await format(page, "hardcover").click();
+    await expect(mainCta(page)).toContainText(/39,92\s*€/);
+    await format(page, "softcover").click();
+    // Typing their own code: list price, then back to the code.
+    await page.getByRole("button", { name: /tarjeta regalo u otro código/ }).click();
+    await expect(mainCta(page)).toContainText(/34,90\s*€/);
+    await page.getByRole("button", { name: "Usar mi código MEARTEST123" }).click();
+    await expect(mainCta(page)).toContainText(/19,90\s*€/);
+    await page.locator("#withdrawal-consent input").check();
+    await mainCta(page).click();
+    await page.waitForURL("**/__stripe_mock");
+    expect(bodies[0]).toMatchObject({ format: "softcover", ownCode: false });
+    expect(errors).toEqual([]);
+  });
+});
 
 // On-time guarantee (2026-11-21, src/lib/shipping.ts openGuaranteeCutoffs): printed formats only,
 // never a promise for a cut-off already gone.

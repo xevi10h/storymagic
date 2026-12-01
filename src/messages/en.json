@@ -1508,6 +1508,8 @@
       "otherCode": "Have another code?",
       "ownCodeNote": "Enter your code on the payment page.",
       "secondBookPromo": "With this book, a 2nd one in softcover is {price} VAT included (code valid until {until})",
+      "packReyesApplied": "Your second-book code {code} is applied automatically at payment.",
+      "packReyesBack": "Use my code {code}",
       "insideTitle": "Inside",
       "insideOpenScene": "See scene {n}",
       "insideMore": "more illustrations",

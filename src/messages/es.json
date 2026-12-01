@@ -1550,6 +1550,8 @@
       "otherCode": "¿Tienes otro código?",
       "ownCodeNote": "Escribe tu código en la página de pago.",
       "secondBookPromo": "Con este libro, el 2.º en tapa blanda te sale a {price} IVA incluido (código válido hasta el {until})",
+      "packReyesApplied": "Tu código {code} del 2.º libro se aplica automáticamente al pagar.",
+      "packReyesBack": "Usar mi código {code}",
       "insideTitle": "Por dentro",
       "insideOpenScene": "Ver la escena {n}",
       "insideMore": "ilustraciones más",
