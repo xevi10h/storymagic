@@ -1,0 +1,304 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Cuento personalizado para niños",
+  "description": "Cuento infantil personalizado de 2 a 12 años: su nombre en la portada, su retrato a acuarela y la aventura que eliges. 20 × 20 cm, 30 páginas, 12 escenas ilustradas, papel de 170 g. Tapa dura, tapa blanda o PDF. Impreso en Europa, envío gratis a España peninsular y Baleares en 7-10 días laborables.",
+  "image": [
+    "https://rmxjtugoyfaxxkiiayss.supabase.co/storage/v1/object/public/showcase/159f5965-7601-478d-8590-cda0d8253d62/final/cover-fixm-muo33ios-93cd2b.jpg",
+    "https://rmxjtugoyfaxxkiiayss.supabase.co/storage/v1/object/public/showcase/461c6578-404b-4362-8dff-afcae81f6141/final/cover-muo2skw5-9bf01a.jpg",
+    "https://rmxjtugoyfaxxkiiayss.supabase.co/storage/v1/object/public/showcase/31ada3cf-f98d-40f3-b978-d5f84ee99ef1/final/cover-muo2umzo-8ac85d.jpg",
+    "https://rmxjtugoyfaxxkiiayss.supabase.co/storage/v1/object/public/showcase/5f4ace1a-0f90-4e2c-bf72-9f2a15ff84a6/final/cover-muo2pb5i-3dac4c.jpg",
+    "https://rmxjtugoyfaxxkiiayss.supabase.co/storage/v1/object/public/showcase/bc6e2dbd-fd14-4c5d-a9d0-07b10cffdbf2/final/cover-muo2qwb9-e00cdd.jpg",
+    "https://meapica.es/images/templates/space-v2.jpg"
+  ],
+  "brand": {
+    "@type": "Brand",
+    "name": "Meapica"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Tapa dura (incluye PDF)",
+      "sku": "meapica-hardcover",
+      "price": "39.92",
+      "priceCurrency": "EUR",
+      "validFrom": "2026-11-13T00:00:00+01:00",
+      "priceValidUntil": "2026-12-22T23:59:59+01:00",
+      "priceSpecification": [
+        {
+          "@type": "UnitPriceSpecification",
+          "price": "39.92",
+          "priceCurrency": "EUR",
+          "valueAddedTaxIncluded": true
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          "priceType": "https://schema.org/StrikethroughPrice",
+          "price": "49.90",
+          "priceCurrency": "EUR",
+          "valueAddedTaxIncluded": true
+        }
+      ],
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "url": "https://meapica.es/es/themes/pirates",
+      "seller": {
+        "@id": "https://meapica.es/#organization"
+      },
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": 0,
+          "currency": "EUR"
+        },
+        "shippingDestination": {
+          "@type": "DefinedRegion",
+          "addressCountry": "ES",
+          "postalCodeRange": [
+            {
+              "@type": "PostalCodeRangeSpecification",
+              "postalCodeBegin": "01000",
+              "postalCodeEnd": "34999"
+            },
+            {
+              "@type": "PostalCodeRangeSpecification",
+              "postalCodeBegin": "36000",
+              "postalCodeEnd": "37999"
+            },
+            {
+              "@type": "PostalCodeRangeSpecification",
+              "postalCodeBegin": "39000",
+              "postalCodeEnd": "50999"
+            }
+          ]
+        },
+        "deliveryTime": {
+          "@type": "ShippingDeliveryTime",
+          "handlingTime": {
+            "@type": "QuantitativeValue",
+            "minValue": 2,
+            "maxValue": 4,
+            "unitCode": "DAY"
+          },
+          "transitTime": {
+            "@type": "QuantitativeValue",
+            "minValue": 5,
+            "maxValue": 6,
+            "unitCode": "DAY"
+          },
+          "businessDays": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "https://schema.org/Monday",
+              "https://schema.org/Tuesday",
+              "https://schema.org/Wednesday",
+              "https://schema.org/Thursday",
+              "https://schema.org/Friday"
+            ]
+          }
+        }
+      },
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "ES",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+        "merchantReturnLink": "https://meapica.es/es/legal",
+        "description": "Libro personalizado: excluido del derecho de desistimiento (art. 103 c LGDCU), no admite devoluciones. Si llega con un defecto de impresión o dañado en el envío, avísanos en los 30 días siguientes y te enviamos otro sin coste. Garantía de entrega: un libro impreso pedido hasta el 10 de diciembre (Nochebuena) o el 22 de diciembre (Reyes) con envío a la península o Baleares que no llega a tiempo se reembolsa."
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Tapa blanda (incluye PDF)",
+      "sku": "meapica-softcover",
+      "price": "27.92",
+      "priceCurrency": "EUR",
+      "validFrom": "2026-11-13T00:00:00+01:00",
+      "priceValidUntil": "2026-12-22T23:59:59+01:00",
+      "priceSpecification": [
+        {
+          "@type": "UnitPriceSpecification",
+          "price": "27.92",
+          "priceCurrency": "EUR",
+          "valueAddedTaxIncluded": true
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          "priceType": "https://schema.org/StrikethroughPrice",
+          "price": "34.90",
+          "priceCurrency": "EUR",
+          "valueAddedTaxIncluded": true
+        }
+      ],
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "url": "https://meapica.es/es/themes/pirates",
+      "seller": {
+        "@id": "https://meapica.es/#organization"
+      },
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": 0,
+          "currency": "EUR"
+        },
+        "shippingDestination": {
+          "@type": "DefinedRegion",
+          "addressCountry": "ES",
+          "postalCodeRange": [
+            {
+              "@type": "PostalCodeRangeSpecification",
+              "postalCodeBegin": "01000",
+              "postalCodeEnd": "34999"
+            },
+            {
+              "@type": "PostalCodeRangeSpecification",
+              "postalCodeBegin": "36000",
+              "postalCodeEnd": "37999"
+            },
+            {
+              "@type": "PostalCodeRangeSpecification",
+              "postalCodeBegin": "39000",
+              "postalCodeEnd": "50999"
+            }
+          ]
+        },
+        "deliveryTime": {
+          "@type": "ShippingDeliveryTime",
+          "handlingTime": {
+            "@type": "QuantitativeValue",
+            "minValue": 2,
+            "maxValue": 4,
+            "unitCode": "DAY"
+          },
+          "transitTime": {
+            "@type": "QuantitativeValue",
+            "minValue": 5,
+            "maxValue": 6,
+            "unitCode": "DAY"
+          },
+          "businessDays": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "https://schema.org/Monday",
+              "https://schema.org/Tuesday",
+              "https://schema.org/Wednesday",
+              "https://schema.org/Thursday",
+              "https://schema.org/Friday"
+            ]
+          }
+        }
+      },
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "ES",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+        "merchantReturnLink": "https://meapica.es/es/legal",
+        "description": "Libro personalizado: excluido del derecho de desistimiento (art. 103 c LGDCU), no admite devoluciones. Si llega con un defecto de impresión o dañado en el envío, avísanos en los 30 días siguientes y te enviamos otro sin coste. Garantía de entrega: un libro impreso pedido hasta el 10 de diciembre (Nochebuena) o el 22 de diciembre (Reyes) con envío a la península o Baleares que no llega a tiempo se reembolsa."
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "PDF digital",
+      "sku": "meapica-digital-pdf",
+      "price": "7.92",
+      "priceCurrency": "EUR",
+      "validFrom": "2026-11-13T00:00:00+01:00",
+      "priceValidUntil": "2026-12-22T23:59:59+01:00",
+      "priceSpecification": [
+        {
+          "@type": "UnitPriceSpecification",
+          "price": "7.92",
+          "priceCurrency": "EUR",
+          "valueAddedTaxIncluded": true
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          "priceType": "https://schema.org/StrikethroughPrice",
+          "price": "9.90",
+          "priceCurrency": "EUR",
+          "valueAddedTaxIncluded": true
+        }
+      ],
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "url": "https://meapica.es/es/themes/pirates",
+      "seller": {
+        "@id": "https://meapica.es/#organization"
+      },
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": 0,
+          "currency": "EUR"
+        },
+        "shippingDestination": {
+          "@type": "DefinedRegion",
+          "addressCountry": "ES"
+        },
+        "deliveryTime": {
+          "@type": "ShippingDeliveryTime",
+          "handlingTime": {
+            "@type": "QuantitativeValue",
+            "minValue": 0,
+            "maxValue": 0,
+            "unitCode": "DAY"
+          },
+          "transitTime": {
+            "@type": "QuantitativeValue",
+            "minValue": 0,
+            "maxValue": 0,
+            "unitCode": "DAY"
+          },
+          "businessDays": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "https://schema.org/Monday",
+              "https://schema.org/Tuesday",
+              "https://schema.org/Wednesday",
+              "https://schema.org/Thursday",
+              "https://schema.org/Friday"
+            ]
+          }
+        }
+      },
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "ES",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+        "merchantReturnLink": "https://meapica.es/es/legal",
+        "description": "Libro personalizado: excluido del derecho de desistimiento (art. 103 c LGDCU), no admite devoluciones. Si llega con un defecto de impresión o dañado en el envío, avísanos en los 30 días siguientes y te enviamos otro sin coste. Garantía de entrega: un libro impreso pedido hasta el 10 de diciembre (Nochebuena) o el 22 de diciembre (Reyes) con envío a la península o Baleares que no llega a tiempo se reembolsa."
+      }
+    }
+  ],
+  "size": "20 × 20 cm",
+  "additionalProperty": [
+    {
+      "@type": "PropertyValue",
+      "name": "pages",
+      "value": 30
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "illustratedScenes",
+      "value": 12
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "paperWeightGsm",
+      "value": 170
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "languages",
+      "value": "es, ca, en, fr"
+    }
+  ],
+  "audience": {
+    "@type": "PeopleAudience",
+    "suggestedMinAge": 2,
+    "suggestedMaxAge": 12
+  }
+}

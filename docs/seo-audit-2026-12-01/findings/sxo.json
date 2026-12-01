@@ -1,0 +1,176 @@
+{
+ "category": "SXO (Search Experience)",
+ "sxo_gap_score_0_100": 58,
+ "score_0_100": 58,
+ "what_works": [
+  "Pages state price with IVA incluido, deadlines and free preview above the fold (home)",
+  "FAQ + Product + Offer JSON-LD on landing",
+  "Tool pages match SERP type for Reyes letter queries",
+  "Free preview without account reduces decision friction"
+ ],
+ "findings": [
+  {
+   "title": "Christmas gift query mismatch: SERP wants stories to read, Meapica serves a product page",
+   "severity": "High",
+   "description": "For 'cuento personalizado de navidad para regalar' the observed results are existing Christmas stories and lists (Guiainfantil, Planeta de Libros, Diez Minutos, Culturagenial, Consumer); no personalised-book shop appeared. /es/gifts/christmas (1826 words, H1 'Cuento personalizado de Navidad: el regalo con su nombre bajo el árbol') is a commercial gift page. GSC: the family ranks pos 35-54 (8-11 impr).",
+   "recommendation": "Keep the commercial page but add an above-the-fold readable sample (first scene of a Christmas book, e.g. 'La Nochebuena de Papá Noel') and an HTML 'cuentos de Navidad con su nombre' H2 so the page satisfies both intents. Do not create a separate blog URL cannibalising it.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "/es/gifts/christmas contains a visible story excerpt of >=150 words in the first screen-scroll; GSC position improves below 25.",
+   "repo_file": "src/app/[locale]/gifts/christmas (page + ChristmasEdition component)"
+  },
+  {
+   "title": "Generic head terms: SERP is fragmented (AI tools, editorial, catalogs), none dominated by a pure product category page",
+   "severity": "Medium",
+   "description": "'cuentos personalizados' and '…para niños' results mix AI apps (TalesAI, Tidu, BedtimeStory AI), guides (Educacion 3.0, Guiainfantil) and shops (LudoBooks, Etsy Tadagift, Mumablue). Meapica /es/personalized-books is a category landing, which is a legitimate but minority type. Authority, not page type, is the blocker (pos 68-77).",
+   "recommendation": "No page-type change needed. Add a short 'cómo elegir un cuento personalizado' section to /es/personalized-books so it also matches the editorial half of the SERP.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Section present; H2 includes question wording.",
+   "repo_file": "src/app/[locale]/personalized-books/page.tsx"
+  },
+  {
+   "title": "Catalan commercial SERP has no shop result: fastest page-type opening",
+   "severity": "High",
+   "description": "'contes personalitzats' SERP is educational PDFs and library lists. /ca/personalized-books ranks pos 50,4 (17 impr) and /ca/personalized-books/in-catalan pos 58,4 (29 impr) despite no commercial competitor. Other Catalan queries named Mumablue (Christmas) and LudoBooks only.",
+   "recommendation": "Make one /ca page the unambiguous target for 'contes personalitzats' (title and H1 start with it); link to it from every /ca gift page and from the letter tool.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Title of target page begins 'Contes personalitzats'.",
+   "repo_file": "src/messages/ca.json (metadata) and src/app/[locale]/personalized-books/page.tsx"
+  },
+  {
+   "title": "Reyes tools align with SERP type and should feed the product",
+   "severity": "Medium",
+   "description": "'carta dels reis mags personalitzada' SERP = templates and tradition articles; /ca/tools/letter-to-the-three-kings is the same type and ranks pos 7,2 (40 impr, 3 clicks, the best CTR 7,5% of any page except /es). Conversion path: tool -> 'Paje Real por una Noche' book (order by 22 Dec).",
+   "recommendation": "Add a contextual CTA block in the tool results (es and ca) to the Reyes book with cutoff date; keep the tool free and no sign-up.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "CTA click events from tool pages recorded in analytics; checkout starts from tool referrer > 0 by 2027-01-05.",
+   "repo_file": "src/app/[locale]/tools/letter-to-the-three-kings/page.tsx"
+  }
+ ],
+ "serp_analysis": [
+  {
+   "query": "cuentos personalizados",
+   "target": "/es/personalized-books (and /es home, pos 34)",
+   "serp_dominant": "mixed: AI story generators (TalesAI, Tidu, BedtimeStory AI), editorial guides (Educacion 3.0, Guiainfantil), one brand catalog (LudoBooks), marketplaces",
+   "consensus": "no single type; ~40% tool/AI-app, ~30% editorial, ~20% brand catalog (estimated from 20 WebSearch results, not Google ranks)",
+   "meapica_type": "commercial category landing",
+   "mismatch": "MEDIUM"
+  },
+  {
+   "query": "cuentos personalizados para niños",
+   "target": "/es/personalized-books",
+   "serp_dominant": "editorial/name-story collections (Guiainfantil), Etsy shop, Mumablue explainer articles, marketplaces blog",
+   "consensus": "informational/editorial majority",
+   "meapica_type": "commercial category landing",
+   "mismatch": "MEDIUM"
+  },
+  {
+   "query": "cuento personalizado de navidad para regalar",
+   "target": "/es/gifts/christmas",
+   "serp_dominant": "existing Christmas short stories and 'best Christmas stories' lists (Guiainfantil, Planeta de Libros, Diez Minutos, Cultura Genial, Consumer)",
+   "consensus": "informational: users find a story to read; almost no personalised-product pages",
+   "meapica_type": "commercial gift landing",
+   "mismatch": "HIGH"
+  },
+  {
+   "query": "contes personalitzats",
+   "target": "/ca/personalized-books",
+   "serp_dominant": "educational PDFs, library lists, university papers on tales; zero shops",
+   "consensus": "informational/academic",
+   "meapica_type": "commercial category landing",
+   "mismatch": "MEDIUM (but uncontested: no commercial competitor)"
+  },
+  {
+   "query": "carta dels reis mags personalitzada",
+   "target": "/ca/tools/letter-to-the-three-kings",
+   "serp_dominant": "tradition articles (Nacio Digital, 3Cat), printable templates (Guia Infantil, Zaragoza), one paid personalised-letter service, an app",
+   "consensus": "templates/tools + informational",
+   "meapica_type": "free printable tool",
+   "mismatch": "ALIGNED (GSC pos 7,2)"
+  }
+ ],
+ "serp_features_and_question_signals": {
+  "ai_overview": "not observable via WebSearch",
+  "featured_snippet": "not observable",
+  "paa": "Question-mining fallback (live Google PAA box hidden in WebSearch): see cluster.json paa_and_questions",
+  "video_image_pack": "not observable",
+  "local_pack": "none expected",
+  "discussions_forums": "Xataka article on parents vs grandparents about AI personalised books surfaced for photo query; no Reddit/forum result seen",
+  "related_searches": "not returned"
+ },
+ "page_score_dimensions": {
+  "page_type": 9,
+  "content_depth": 11,
+  "ux_signals": 11,
+  "schema": 13,
+  "media": 9,
+  "authority": 3,
+  "freshness": 9,
+  "evidence": "Home /es: extracted 1.756 words w/o JS, FAQ+Product+Offer+Org JSON-LD with IVA incluido, Christmas hero with cutoff; media from supabase storage covers; authority near zero (no reviews, 1 GSC click); freshness current (Nov-Dec offer dates)."
+ },
+ "user_stories": [
+  {
+   "story": "As a parent searching 'cuento personalizado de navidad para regalar' I want to see what the story is like before I buy",
+   "signal": "SERP shows readable Christmas stories, not shops",
+   "stage": "consideration"
+  },
+  {
+   "story": "As a grandparent in Catalonia I want a book written in real Catalan, not translated",
+   "signal": "Catalan SERP has no shop; only LudoBooks named",
+   "stage": "consideration"
+  },
+  {
+   "story": "As a last-minute Reyes buyer I need a guaranteed delivery date",
+   "signal": "WebSearch 'llegue antes del 6 de enero' returned only Amazon-style delivery articles",
+   "stage": "decision"
+  },
+  {
+   "story": "As a skeptical parent I want proof others bought and liked it",
+   "signal": "Competitor results cite Trustpilot 4,3/332 and 2.394 reviews",
+   "stage": "decision"
+  }
+ ],
+ "personas": [
+  {
+   "persona": "Gift buyer (parent/aunt, 30-45)",
+   "relevance": 21,
+   "clarity": 22,
+   "trust": 12,
+   "action": 20,
+   "note": "Strong on price/IVA/cutoff; weak on proof. Add reviews when real."
+  },
+  {
+   "persona": "Last-minute Reyes buyer",
+   "relevance": 22,
+   "clarity": 22,
+   "trust": 14,
+   "action": 20,
+   "note": "Cutoffs clear; keep dates current daily to 22 Dec."
+  },
+  {
+   "persona": "Catalan-first grandparent",
+   "relevance": 20,
+   "clarity": 20,
+   "trust": 12,
+   "action": 18,
+   "note": "/ca pages exist; titles need the head term."
+  },
+  {
+   "persona": "AI-skeptic parent",
+   "relevance": 18,
+   "clarity": 18,
+   "trust": 13,
+   "action": 15,
+   "note": "AI disclosure exists on /es/about; surface 'hecho con IA' honesty on landing pages (Xataka criticism seen in SERP)."
+  }
+ ],
+ "limitations": [
+  "No rendered DOM or screenshots (no Chromium); UX scored from extracted text, JSON-LD and headings",
+  "WebSearch does not expose Google ranking order; SERP type consensus is estimated from retrieved result sets, and per-result page-type taxonomy was applied by title/URL",
+  "PAA and AI Overview not observable",
+  "Persona scores are heuristic"
+ ]
+}

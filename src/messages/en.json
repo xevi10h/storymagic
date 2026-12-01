@@ -19,7 +19,7 @@
           "kicker": "Three Kings edition",
           "heading": "“{title}”: the Three Kings story with their name",
           "text": "This season there is a story written for the night of 5 January. Melchior, Caspar and Balthazar arrive with their camels, have a problem and name your child their Royal Page to deliver every present before dawn. You choose what appears at the window, which King comes along and which problem they solve: sleepy camels, a flying map or a torn sack.",
-          "until": "Available to order until {date}",
+          "until": "Arrives printed for Three Kings' Day if you order by {date}",
           "cta": "Create their Three Kings book",
           "imageAlt": "Illustration from the personalised Three Kings story “{title}”"
         },
@@ -197,7 +197,7 @@
           "kicker": "Christmas edition",
           "heading": "“{title}”: the Christmas story with their name",
           "text": "This season there is a story written for Christmas Eve. A tiny reindeer lands on the balcony with a note from Father Christmas: the Christmas magic has gone wrong and their idea is the one that can fix it. You choose what lands on the balcony, who keeps them company at the North Pole and what has broken: a giddy compass, a reindeer who lost his glow or a machine that wraps everything.",
-          "until": "Can be ordered until {date}",
+          "until": "Arrives printed for Christmas Eve if you order by {date}",
           "cta": "Create their Christmas story",
           "imageAlt": "Illustration of the personalised Christmas story “{title}”"
         },
@@ -205,7 +205,7 @@
           "kicker": "Tió edition",
           "heading": "“{title}”: the Tió story with their name",
           "text": "For homes where the Catalan Christmas log, the Tió, brings the presents. Three days before Christmas Eve the family's Tió has wandered off into the snowy forest, blanket and all. You choose the trail they follow: orange peels up to the pine wood, little stick prints by the stream or the cart tracks down to the Christmas fair.",
-          "until": "Can be ordered until {date}",
+          "until": "Arrives printed for Christmas Eve if you order by {date}",
           "cta": "Create their Tió story",
           "imageAlt": "Illustration of the personalised Tió de Nadal story “{title}”"
         }
@@ -704,6 +704,7 @@
     "language": "Language"
   },
   "hero": {
+    "editionPdfOnTime": "The PDF is always on time: it reaches your inbox as soon as you order",
     "eyebrow": "Personalised children's book",
     "title": "The story they'll ask for <hl>again and again</hl>",
     "subtitle": "Because their name is on the cover, their face is painted in watercolour and you choose the adventure. Printed and delivered to your door.",
@@ -3285,7 +3286,7 @@
     "messageLabel": "Message on the voucher (optional)",
     "messagePlaceholder": "So you can live your very own adventure. With love, Grandma and Grandpa",
     "messageCount": "{count} of {max}",
-    "buy": "Buy gift voucher · {price}",
+    "buy": "Buy gift voucher · {price} VAT incl.",
     "secure": "Secure payment with Stripe. We email it to you instantly.",
     "terms": "Never expires. You can cancel within 14 days if it has not been redeemed.",
     "termsLink": "Terms",

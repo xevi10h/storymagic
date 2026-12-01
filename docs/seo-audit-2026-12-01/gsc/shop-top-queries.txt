@@ -1,0 +1,29 @@
+
+GSC top queries — sc-domain:meapica.shop  (2026-11-03 → 2026-12-01)
+
+QUERY                                                CLICKS      IMPR     CTR    POS
+meapica                                                   1         6  16.67%    3.3
+contes infantils personalitzats                           0         8   0.00%   65.0
+contes personalitzats                                     0         5   0.00%   71.2
+contes personalitzats en català amb foto                  0         1   0.00%   57.0
+conto personalizado infantil                              0         1   0.00%   40.0
+cuento de animales personalizado                          0         1   0.00%   35.0
+cuento de cumpleaños personalizado                        0         1   0.00%   39.0
+cuento en catalan traduccion                              0         1   0.00%    8.0
+cuento personalizado                                      0        16   0.00%   56.4
+cuento personalizado de cumpleaños                        0         2   0.00%   49.0
+cuento personalizado de navidad                           0         1   0.00%   62.0
+cuento personalizado de navidad para regalar              0         4   0.00%   59.2
+cuento personalizado de piratas                           0         3   0.00%   47.0
+cuento personalizado para niños                           0         1   0.00%   80.0
+cuento personalizado para regalar                         0         1   0.00%   23.0
+cuento personalizado para un niño y un adulto             0         1   0.00%   44.0
+cuento personalizado reyes magos                          0         2   0.00%   43.5
+cuento personalizados para regalar                        0         1   0.00%   84.0
+cuentos infantiles personalizados                         0        13   0.00%   62.8
+cuentos personalizado                                     0         1   0.00%   10.0
+cuentos personalizados                                    0        30   0.00%   56.2
+cuentos personalizados baratos                            0         6   0.00%   70.8
+cuentos personalizados cumpleaños                         0         1   0.00%   37.0
+cuentos personalizados españa                             0         3   0.00%   75.3
+cuentos personalizados hofmann                            0         1   0.00%   26.0

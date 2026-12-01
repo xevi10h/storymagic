@@ -4,13 +4,14 @@ import { Link } from "@/i18n/navigation";
 import { Heading, buttonClass, cx } from "@/components/ui";
 import { getTemplateConfig } from "@/lib/create-store";
 import { PRICING, formatPrice } from "@/lib/pricing";
+import { dayMonth } from "@/lib/product-facts";
+import { earliestPrintedCutoff, spainToday } from "@/lib/shipping";
 import { SalePrice } from "@/components/seasonal/SalePrice";
 import { kicker } from "./MarketingHeader";
 
 /** STORY_TEMPLATES id of the seasonal Reyes world ("Paje Real por una Noche"). */
 export const REYES_TEMPLATE_ID = "reyes";
 
-const INTL_LOCALE: Record<string, string> = { es: "es-ES", ca: "ca-ES", en: "en-GB", fr: "fr-FR" };
 const PRINTED_FORMATS = ["hardcover", "softcover"] as const;
 
 /**
@@ -44,11 +45,13 @@ export default async function SeasonalEdition({
   const th = await getTranslations({ locale, namespace: "hero" });
 
   const title = td(`templates.${templateId}.title`);
-  const until = template.availableUntil
-    ? new Intl.DateTimeFormat(INTL_LOCALE[locale] ?? "es-ES", { timeZone: "UTC", day: "numeric", month: "long" }).format(
-        new Date(`${template.availableUntil}T00:00:00Z`),
-      )
-    : null;
+  // The date a parent needs is the printed delivery cut-off for the edition's night (Reyes → 5 Jan,
+  // Papá Noel / Tió → Nochebuena), not the last day the world can be ordered (availableUntil, 6 Jan,
+  // which only the PDF reaches). Same conservative cut-off as the on-time guarantee. Once it has
+  // passed, only the PDF line remains (ISR revalidates hourly).
+  const today = spainToday();
+  const cutoff = earliestPrintedCutoff(today, templateId === REYES_TEMPLATE_ID ? "reyes" : "christmas");
+  const deadline = today <= cutoff ? t("until", { date: dayMonth(cutoff, locale) }) : th("editionPdfOnTime");
 
   return (
     <section
@@ -98,7 +101,7 @@ export default async function SeasonalEdition({
           </dl>
 
           <ul className="mt-5 flex flex-col gap-2 text-sm text-ink-soft">
-            {[until ? t("until", { date: until }) : null, th("freeShipping"), th("trustPreview")].filter(Boolean).map((line) => (
+            {[deadline, th("freeShipping"), th("trustPreview")].map((line) => (
               <li key={line} className="flex items-start gap-2">
                 <span aria-hidden className="material-symbols-outlined !text-xl shrink-0 text-brand" data-icon="check_circle" />
                 {line}

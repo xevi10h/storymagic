@@ -19,7 +19,7 @@
           "kicker": "Édition des Rois",
           "heading": "« {title} » : le conte des Rois mages à son prénom",
           "text": "Cette saison, une histoire est écrite pour la nuit du 5 janvier. Melchior, Gaspard et Balthazar arrivent avec leurs chameaux, ont un problème et nomment votre enfant Page royal pour distribuer les cadeaux avant l'aube. Vous choisissez ce qu'il trouve à la fenêtre, quel Roi l'accompagne et quel problème ils résolvent : des chameaux endormis, une carte volante ou un sac décousu.",
-          "until": "Disponible à la commande jusqu'au {date}",
+          "until": "Arrive imprimé pour les Rois mages si vous commandez avant le {date}",
           "cta": "Créer son conte des Rois",
           "imageAlt": "Illustration du conte personnalisé des Rois mages « {title} »"
         },
@@ -187,7 +187,7 @@
           "kicker": "Édition de Noël",
           "heading": "« {title} » : le conte de Noël avec son prénom",
           "text": "Cette saison, une histoire est écrite pour la nuit de Noël. Un tout petit renne atterrit sur le balcon avec un mot du Père Noël : la magie de Noël s'est détraquée et c'est son idée qui peut la réparer. Tu choisis ce qui atterrit sur le balcon, qui l'accompagne au pôle Nord et ce qui s'est détraqué : une boussole folle, un renne éteint ou une machine qui emballe tout.",
-          "until": "À commander jusqu'au {date}",
+          "until": "Arrive imprimé pour le réveillon de Noël si vous commandez avant le {date}",
           "cta": "Créer son conte de Noël",
           "imageAlt": "Illustration du conte de Noël personnalisé « {title} »"
         },
@@ -195,7 +195,7 @@
           "kicker": "Édition du Tió",
           "heading": "« {title} » : le conte du Tió avec son prénom",
           "text": "Pour les familles où la bûche catalane, le Tió, apporte les cadeaux. Trois jours avant Noël, le Tió de la famille s'est échappé dans la forêt enneigée, avec sa couverture. Tu choisis la piste à suivre : des pelures d'orange vers la pinède, de petites traces de bâtonnets près du torrent ou les ornières de la charrette jusqu'au marché de Noël.",
-          "until": "À commander jusqu'au {date}",
+          "until": "Arrive imprimé pour le réveillon de Noël si vous commandez avant le {date}",
           "cta": "Créer son conte du Tió",
           "imageAlt": "Illustration du conte personnalisé du Tió de Nadal « {title} »"
         }
@@ -706,6 +706,7 @@
     "language": "Langue"
   },
   "hero": {
+    "editionPdfOnTime": "Le PDF arrive toujours à temps : vous le recevez par e-mail dès la commande",
     "eyebrow": "Livre personnalisé pour enfant",
     "title": "L'histoire qu'on vous réclamera <hl>chaque soir</hl>",
     "subtitle": "Parce que son prénom est sur la couverture, son visage peint à l'aquarelle et que vous choisissez l'aventure. Imprimé et livré chez vous.",
@@ -3287,7 +3288,7 @@
     "messageLabel": "Message sur la carte (facultatif)",
     "messagePlaceholder": "Pour que tu vives ta propre aventure. Avec tout notre amour, Papi et Mamie",
     "messageCount": "{count} sur {max}",
-    "buy": "Acheter la carte cadeau · {price}",
+    "buy": "Acheter la carte cadeau · {price} TVA incluse",
     "secure": "Paiement sécurisé avec Stripe. Nous vous l'envoyons tout de suite par email.",
     "terms": "Sans date d'expiration. Rétractation possible sous 14 jours si elle n'a pas été utilisée.",
     "termsLink": "Conditions",

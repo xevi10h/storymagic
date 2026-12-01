@@ -199,7 +199,6 @@ export async function ProductJsonLd({
   locale,
   url,
   reviews,
-  blackFriday = false,
 }: {
   locale: string;
   /** Indexable page that sells the book and carries this markup (default: the home). */
@@ -211,11 +210,6 @@ export async function ProductJsonLd({
    * fabricated (Google manual action + EU/Spanish consumer law on fake reviews).
    */
   reviews?: ReviewSummary;
-  /**
-   * Black Friday prices (src/lib/black-friday.ts) inside the window: only for a page that SHOWS
-   * them (the home), since structured data must match the visible price. Guides keep list prices.
-   */
-  blackFriday?: boolean;
 }) {
   const loc = asLoc(locale);
   const localizedNames: Record<Loc, string> = {
@@ -242,10 +236,12 @@ export async function ProductJsonLd({
   // The indexable page that sells the book (/create is noindex).
   const offerUrl = url ?? `${BASE_URL}/${locale}`;
   const policy = returnPolicy(locale);
-  // Black Friday (src/lib/black-friday.ts), from the render date (ISR hourly): the sale price is the
-  // active price and the list price is marked StrikethroughPrice, with the window as validFrom /
-  // priceValidUntil (Google merchant listings). Outside the window: the list price only.
-  const sale = blackFriday && isBlackFriday(spainToday());
+  // Black Friday / Christmas offer (src/lib/black-friday.ts), from the render date (ISR hourly): the sale
+  // price is the active price and the list price is marked StrikethroughPrice, with the window as
+  // validFrom / priceValidUntil (Google merchant listings). Every page carrying this markup shows the
+  // sale price (price block + sticky bar) and the Merchant feed sends sale_price, so all of them emit
+  // it: structured data must match the visible price. Outside the window: the list price only.
+  const sale = isBlackFriday(spainToday());
   const offers = (Object.keys(BOOK_FORMATS) as (keyof typeof BOOK_FORMATS)[]).map((format) => {
     const { priceCents, printed } = BOOK_FORMATS[format];
     const price = ((sale ? blackFridayPriceCents(priceCents) : priceCents) / 100).toFixed(2);

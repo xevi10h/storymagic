@@ -19,7 +19,7 @@
           "kicker": "Edició de Reis",
           "heading": "«{title}»: el conte de Reis amb el seu nom",
           "text": "Aquesta campanya hi ha una història escrita per a la nit del 5 de gener. Melcior, Gaspar i Baltasar arriben amb els camells, tenen un problema i el nomenen Patge Reial per repartir els regals abans que es faci de dia. Tu tries què troba a la finestra, quin Rei l'acompanya i quin problema resolen: uns camells dormilegues, un mapa volador o un sac descosit.",
-          "until": "Es pot demanar fins al {date}",
+          "until": "Arriba imprès per Reis si el demanes fins al {date}",
           "cta": "Crear el seu conte de Reis",
           "imageAlt": "Il·lustració del conte personalitzat de Reis «{title}»"
         },
@@ -219,7 +219,7 @@
           "kicker": "Edició de Nadal",
           "heading": "«{title}»: el conte de Nadal amb el seu nom",
           "text": "Aquesta campanya hi ha una història escrita per a la Nit de Nadal. Un ren petitet aterra al balcó amb una nota del Pare Noel: la màgia del Nadal s'ha espatllat i la seva idea és la que la pot arreglar. Tu tries què aterra al balcó, qui l'acompanya al Pol Nord i què s'ha espatllat: una brúixola boja, un ren que ja no brilla o una màquina que ho embolica tot.",
-          "until": "Es pot demanar fins al {date}",
+          "until": "Arriba imprès per la nit de Nadal si el demanes fins al {date}",
           "cta": "Crear el seu conte de Nadal",
           "imageAlt": "Il·lustració del conte personalitzat de Nadal «{title}»"
         },
@@ -227,7 +227,7 @@
           "kicker": "Edició del Tió",
           "heading": "«{title}»: el conte del Tió amb el seu nom",
           "text": "Per a les cases on per Nadal es fa cagar el tió. Falten tres dies per Nadal i el Tió de la família s'ha escapat al bosc nevat, amb manta i tot. Tu tries la pista que segueix: les pells de taronja que pugen a la pineda, unes petjades de bastonet al costat del torrent o les roderes del carro fins a la fira de Nadal.",
-          "until": "Es pot demanar fins al {date}",
+          "until": "Arriba imprès per la nit de Nadal si el demanes fins al {date}",
           "cta": "Crear el seu conte del Tió",
           "imageAlt": "Il·lustració del conte personalitzat del Tió de Nadal «{title}»"
         }
@@ -764,6 +764,7 @@
     "advent": "Advent"
   },
   "hero": {
+    "editionPdfOnTime": "En PDF arriba a temps: el reps per correu tan bon punt el demanes",
     "eyebrow": "Contes personalitzats per a nens",
     "title": "El conte que et demanarà <hl>un altre cop</hl>",
     "subtitle": "Perquè hi surt el seu nom a la portada, la seva cara pintada a l'aquarel·la i l'aventura que tries tu. Imprès i a casa teva.",
@@ -3627,7 +3628,7 @@
     "messageLabel": "Missatge a la targeta (opcional)",
     "messagePlaceholder": "Perquè visquis la teva pròpia aventura. Amb molt d'amor, els avis",
     "messageCount": "{count} de {max}",
-    "buy": "Comprar targeta regal · {price}",
+    "buy": "Comprar targeta regal · {price} IVA inclòs",
     "secure": "Pagament segur amb Stripe. Te l'enviem a l'instant per email.",
     "terms": "No caduca. Pots desistir en 14 dies si no s'ha bescanviat.",
     "termsLink": "Condicions",

@@ -6,6 +6,11 @@ The roadmap is divided into 6 phases, from foundation to scale. Each phase has c
 
 ---
 
+## SEO audit 2026-12-01 (Claude SEO plugin, `docs/seo-audit-2026-12-01/ACTION-PLAN.md`)
+
+- Done 01-12: Product JSON-LD carries the Christmas sale price on every page (was home only); seasonal edition cards show the printed delivery cut-off (Nochebuena / Reyes) instead of "hasta el 6 de enero"; gift-voucher button shows "IVA incluido".
+- Pending, after the 08-12 SEO reading: /ca titles and metas, readable excerpt on `/es/gifts/christmas`, `/es/compare` retitle ("alternativas a Mumablue"), hero `priority` on 21 pages, thin `/gifts/*` and `/themes/*` landings, off-site presence (reviews, roundups, `sameAs`), "incluye PDF" in offer names (Merchant disapproved e-books 21-11: confirm).
+
 ## Early-reader option on the creation page (2026-11-19)
 
 - Offer «primers lectors / primeros lectores» in the creation flow (age 4-6): the Book Plan writes the manuscript in capitals with ≤ 15 words per page and sets `generated_text.earlyReader`, so no manual adaptation is needed. Today the flag exists (viewer + PDFs) but only support sets it on a copied book.

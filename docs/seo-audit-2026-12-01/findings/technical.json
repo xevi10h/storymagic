@@ -1,0 +1,106 @@
+{
+ "category": "Technical SEO",
+ "score_0_100": 82,
+ "what_works": [
+  "All 160 crawled URLs return 200; zero broken internal links, zero redirect chains, zero orphans (crawl-summary.json).",
+  "Redirects clean: http->https 308, www->apex 308, meapica.shop->meapica.es 308 (path preserved: /es/gifts), trailing slash /es/gifts/ -> /es/gifts 308, /ES -> /es 307, unknown path returns real 404 with noindex.",
+  "Every indexable es/ca page has exactly one self-referencing canonical; hreflang es/ca/x-default in HTML head matches the sitemap xhtml:link set on all 96 sitemap URLs and is reciprocal.",
+  "es/ca are indexable; en/fr serve `noindex, follow` as intended; /create, /auth, /review, /unsubscribe, /checkout are noindex; no noindex URL is in the sitemap.",
+  "Content is server-rendered: full text, JSON-LD and h1 are in the raw HTTP HTML (no JS rendering gap); example-story pages carry 800+ words in HTML.",
+  "B2C VAT: all 150 Offer nodes found across 104 URLs have priceSpecification.valueAddedTaxIncluded=true and EUR; visible prices carry 'IVA incluido'; Omnibus '30-day lowest price' shown on the gift-voucher page.",
+  "TLS 1.3, Let's Encrypt valid until 2027-01-17 (47 days), HSTS max-age 63072000, TTFB 0.13-0.15 s, Vercel edge cache HIT.",
+  "Crawler 'images_missing_alt' is a false positive: all 207 flagged images are alt=\"\" (decorative card images inside text links); 0 images truly lack an alt attribute (page_checks.py: missing_alt 0 on all 100 pages)."
+ ],
+ "findings": [
+  {
+   "title": "Product JSON-LD price differs from the visible sale price on ~50 landing pages",
+   "severity": "Medium",
+   "description": "Visible price on /es/gifts/*, /es/personalized-books/*, /es/themes/* is the Christmas sale price (27,92 / 39,92 / 7,92 EUR, list price struck through), but the Product Offer JSON-LD on those pages declares the list price (34.90 / 49.90 / 9.90) with no sale price and no priceValidUntil. Only the home (/es, /ca) emits the sale price (39.92 + StrikethroughPrice 49.90, validFrom 2026-11-13, priceValidUntil 2026-12-22). Example: https://meapica.es/es/gifts/christmas shows 27,92 EUR 19 times; its JSON-LD has only 34.90/49.90/9.90. Google's product/merchant rules want structured-data price to match the visible price. Peak season, so mismatch can suppress price rich results or raise a Merchant Center mismatch.",
+   "recommendation": "Pass the same sale flag the home uses (`blackFriday`) to ProductJsonLd on every landing that renders the sale price (gifts, personalized-books ages, themes, in-catalan, about, compare), or derive it from the shared promo window so JSON-LD and UI cannot diverge. Remove after 22-12.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "View-source on /es/gifts/christmas: Offer price 27.92 with priceValidUntil 2026-12-22 and valueAddedTaxIncluded true; Rich Results Test on that URL.",
+   "repo_file": "src/components/seo/JsonLd.tsx (prop `blackFriday`, default false on origin/main) and each page rendering <ProductJsonLd> without it (src/app/[locale]/gifts/[...], personalized-books/*, themes/*). Note: local checkout `local` branch is behind origin/main; sale code lives on origin/main."
+  },
+  {
+   "title": "Hero/LCP image is lazy-loaded on 21 pages",
+   "severity": "Medium",
+   "description": "page_checks first-image-lazy-loaded fires on 21 pages, e.g. https://meapica.es/es/gifts (above-the-fold live-cover image `<img loading=\"lazy\" fetchPriority=\"auto\">`, srcset up to w=3840, no image preload) and /es/advent. The home is correct (fetchPriority high, loading eager, image preload). Lazy hero delays LCP. LCP was not measured (PSI quota/403).",
+   "recommendation": "Set `priority` (loading eager + fetchPriority high) on the first above-the-fold image of the LiveCover / hero component used by gifts, ages, themes, advent hubs, and cap `sizes` so the browser does not pick 3840 w.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Re-run page_checks on /es/gifts: first_image_lazy false; PSI LCP before/after once quota is available.",
+   "repo_file": "Hero cover component used by src/app/[locale]/gifts/page.tsx and sibling landings (the `data-testid=\"live-cover\"` component)."
+  },
+  {
+   "title": "Security headers missing (CSP, nosniff, framing, Referrer-Policy, Permissions-Policy); HSTS lacks includeSubDomains",
+   "severity": "Low",
+   "description": "transport_check.py on https://meapica.es: hsts-weak (max-age=63072000 only), csp-missing, nosniff-missing, clickjacking-protection-missing, referrer-policy-missing, permissions-policy-missing. No ranking impact, small trust/security hygiene.",
+   "recommendation": "Add headers() in next.config.ts: X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, X-Frame-Options SAMEORIGIN (or frame-ancestors), Permissions-Policy; add includeSubDomains only after confirming every subdomain is HTTPS. Introduce CSP in report-only first (Stripe/analytics).",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "transport_check.py findings list empties.",
+   "repo_file": "next.config.ts (headers()) or vercel.json"
+  },
+  {
+   "title": "Thin hub pages (examples 106-125 words, themes 184, advent 250, blog index 280, gift-voucher 264)",
+   "severity": "Medium",
+   "description": "thin-content (<200 words) on /es|ca/examples (125/135 visible words); crawler also lists themes, advent, blog, gift-voucher, tools under 300 words. They are hub/utility pages with images and links, so ranking harm is limited, but /examples and /themes are the internal-link hubs to ranking-relevant children.",
+   "recommendation": "Add 100-200 words of unique intro copy plus 2-3 FAQ lines on /examples and /themes (age ranges, what is personalised, delivery by Reyes). No keyword stuffing.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Word count >=250 on the hubs.",
+   "repo_file": "src/app/[locale]/examples/page.tsx, src/app/[locale]/themes/page.tsx"
+  },
+  {
+   "title": "Title/description length overruns on /advent; gift-voucher has no og:image",
+   "severity": "Low",
+   "description": "/es/advent title 65 chars and description 170 chars (limits 60/160): 'Calendario de Adviento gratis: 24 cuentos con su nombre | Meapica'. /es|ca/gift-voucher has og:title but no og:image (page_checks missing-og-image), weak share preview for a gift product.",
+   "recommendation": "Shorten advent title to <=60 and description to <=160; add the standard opengraph-image to gift-voucher.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "page_checks on /es/advent and /es/gift-voucher returns no title/og findings.",
+   "repo_file": "src/app/[locale]/advent/page.tsx, src/app/[locale]/gift-voucher/page.tsx"
+  },
+  {
+   "title": "60 internal links to parameterised /create URLs (same title/description, no canonical)",
+   "severity": "Low",
+   "description": "Landing CTAs link to /es/create?template=X&from=seo|catalog|home|example (60 URL variants in crawl, 31 per locale share one title 'Crea su cuento | Meapica' and one description; duplicate_titles in crawl-summary). They serve `noindex, nofollow`, have no canonical, and robots.txt `Disallow: /*/create/` does NOT match /es/create (no trailing slash), so they are crawlable. Safe because noindex is visible, but it burns crawl budget and pollutes crawl reports. Leaving crawlable is correct (blocking would hide the noindex).",
+   "recommendation": "Optional: add rel=\"nofollow\" to those CTA anchors, or drop the `from=` param from href and set it client-side on click. Fix the dead robots rule `/*/create/` -> `/*/create` only if you accept hiding the noindex (not recommended).",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Crawl shows no /create?from= URLs, or GSC 'Excluded by noindex' stays flat.",
+   "repo_file": "src/app/robots.ts (DISALLOW), CTA components using `from=seo`"
+  },
+  {
+   "title": "Image dimensions: 'images-missing-dimensions' flagged on 92 pages is mostly a false positive",
+   "severity": "Info",
+   "description": "18 of 21 home images and 12/12 on /es/gifts/christmas are next/image `fill` inside aspect-ratio boxes (data-nimg=\"fill\"), which reserve space and do not shift. Only genuine <img> without width/height or aspect-ratio container matter.",
+   "recommendation": "No action unless Lighthouse CLS > 0.1 on field data.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "CrUX/PSI CLS when quota available.",
+   "repo_file": "-"
+  },
+  {
+   "title": "en/fr noindex pages: hreflang set omits self (expected today)",
+   "severity": "Info",
+   "description": "/en and /fr list es, ca, x-default but not themselves (hreflang-missing-self). Intended while noindex. Reminder for the January go-live: add en/fr to hreflang sets and to the sitemap in the same release, remove noindex, and note /en/about is currently 404.",
+   "recommendation": "Prepare en/fr alternates in hreflangAlternates() and sitemap before removing noindex.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "After go-live: hreflang reciprocal across es/ca/en/fr.",
+   "repo_file": "src/lib/seo-index.ts, src/app/sitemap.ts"
+  },
+  {
+   "title": "Root `/` is a locale redirect (308 es, 307 ca/en/fr by Accept-Language) and appears in GSC as its own URL",
+   "severity": "Info",
+   "description": "https://meapica.es/ -> /es (308, cache private no-store); Accept-Language en/fr/ca -> 307 /en|/fr|/ca. GSC pages list shows `https://meapica.es/` with 4 impressions at position 1.0 (brand). Googlebot (no Accept-Language) gets /es, so indexing is fine. English-language visitors land on noindex /en by design until January.",
+   "recommendation": "No action; watch that Google consolidates `/` into /es.",
+   "effort": "Low",
+   "surface": "Hosting/DNS",
+   "verify_check": "GSC URL Inspection of `/` shows canonical /es.",
+   "repo_file": "src/middleware.ts"
+  }
+ ]
+}

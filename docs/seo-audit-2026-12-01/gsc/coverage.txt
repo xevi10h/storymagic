@@ -1,0 +1,4 @@
+
+Sitemaps for sc-domain:meapica.es:
+
+  https://meapica.es/sitemap.xml  submitted=96  indexed=0  errors=0  warnings=0

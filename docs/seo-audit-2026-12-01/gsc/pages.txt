@@ -1,0 +1,29 @@
+
+GSC top pages — sc-domain:meapica.es  (2026-11-03 → 2026-12-01)
+
+PAGE                                                                     CLICKS      IMPR     CTR    POS
+https://meapica.es/es                                                        19        90  21.11%   34.0
+https://meapica.es/                                                           4         4  100.00%    1.0
+https://meapica.es/es/personalized-books                                      4        42   9.52%   40.2
+https://meapica.es/ca/tools/letter-to-the-three-kings                         3        40   7.50%    7.2
+https://meapica.es/ca/gifts/christmas                                         1         9  11.11%    9.7
+https://meapica.es/es/about                                                   1        11   9.09%    6.2
+https://meapica.es/es/personalized-books/8-12                                 1        12   8.33%    7.2
+https://meapica.es/ca                                                         0        11   0.00%   39.9
+https://meapica.es/ca/blog                                                    0         1   0.00%   60.0
+https://meapica.es/ca/blog/first-communion-gift-ideas                         0         8   0.00%   24.5
+https://meapica.es/ca/blog/gift-ideas-5-year-old                              0         6   0.00%    5.3
+https://meapica.es/ca/blog/personalized-books-self-esteem                     0         8   0.00%   49.9
+https://meapica.es/ca/blog/three-kings-gift-ideas                             0         2   0.00%   46.5
+https://meapica.es/ca/christmas-delivery                                      0         1   0.00%   10.0
+https://meapica.es/ca/gifts                                                   0         4   0.00%   27.5
+https://meapica.es/ca/gifts/graduation                                        0         3   0.00%    4.7
+https://meapica.es/ca/gifts/tio-de-nadal                                      0        10   0.00%   17.5
+https://meapica.es/ca/personalized-books                                      0        17   0.00%   50.4
+https://meapica.es/ca/personalized-books/2-4                                  0         1   0.00%   10.0
+https://meapica.es/ca/personalized-books/8-12                                 0         1   0.00%    8.0
+https://meapica.es/ca/personalized-books/in-catalan                           0        29   0.00%   58.4
+https://meapica.es/ca/personalized-books/in-catalan/by-age                    0        15   0.00%   36.5
+https://meapica.es/ca/themes/pirates                                          0         3   0.00%    9.7
+https://meapica.es/en                                                         0         3   0.00%    4.7
+https://meapica.es/en/gifts/christmas                                         0         2   0.00%    6.5

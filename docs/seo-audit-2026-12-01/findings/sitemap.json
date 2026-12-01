@@ -1,0 +1,44 @@
+{
+ "category": "Sitemap",
+ "score_0_100": 88,
+ "what_works": [
+  "https://meapica.es/sitemap.xml valid urlset, declared in robots.txt, 96 URLs, 41,110 bytes, 0 duplicates, 0 invalid loc (sitemap_discovery.py --expand).",
+  "Two-way diff vs crawl: 0 sitemap URLs missing from the crawl; every non-parameter crawled URL is in the sitemap except the 5 intentionally excluded: `/` (redirect), /es|ca/create, /es|ca/dashboard (noindex/auth). 0 uncrawled sitemap URLs.",
+  "All 96 sitemap URLs return HTTP 200 on direct fetch (no redirects, no noindex, no x-robots-tag); every one is self-canonical.",
+  "Per-URL xhtml:link hreflang (es, ca, x-default) is byte-identical to the HTML <head> hreflang on all 96 URLs.",
+  "Only es/ca indexable URLs listed; no en/fr, no query-string URLs, no meapica.shop URLs, no cross-host URLs.",
+  "Locale-specific slugs handled correctly: 5 ES-only and 5 CA-only example pages plus ca/gifts/tio-de-nadal and ca/personalized-books/in-catalan/by-age carry only their own language hreflang (no broken alternates)."
+ ],
+ "findings": [
+  {
+   "title": "lastmod present on only 32 of 96 URLs and stale (newest 2026-10-27)",
+   "severity": "Low",
+   "description": "lastmod_count 32/96; values 2026-10-02 (24 URLs, mostly identical), 10-09 (4), 10-19 (2), 10-27 (2). The code comment says lastModified is only set where a real content date exists (blog rows), which is a defensible policy, but the Christmas/offer landings (gifts/christmas, three-kings, home, christmas-delivery) changed since mid-November (sale prices validFrom 2026-11-13) and carry no or stale lastmod. Google uses lastmod only when consistently accurate.",
+   "recommendation": "Add real lastmod dates for the pages that actually change: home, gifts hub, christmas-delivery, gifts/christmas, gifts/three-kings, advent, tools (ADVENT_CONTENT_UPDATED / TOOLS_CONTENT_UPDATED already exist as sources). Do not use build time.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "sitemap.xml lastmod_count rises, dates match real edits.",
+   "repo_file": "src/app/sitemap.ts"
+  },
+  {
+   "title": "priority and changefreq emitted on all 96 URLs",
+   "severity": "Info",
+   "description": "96 <priority> and <changefreq> tags; Google ignores both. Harmless.",
+   "recommendation": "Optional: drop them to shrink the file.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "-",
+   "repo_file": "src/app/sitemap.ts"
+  },
+  {
+   "title": "Single flat sitemap mixes nothing, but no separate image or legacy-shop map is declared in robots.txt",
+   "severity": "Info",
+   "description": "robots.txt declares only /sitemap.xml. The repo has src/app/sitemap-shop-legacy.xml (commit d3dd234, 'old meapica.shop URL sitemap'); that belongs on meapica.shop for the Change of Address, not on meapica.es, so no action. 96 URLs is far below the 50,000 limit.",
+   "recommendation": "None.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "-",
+   "repo_file": "src/app/sitemap-shop-legacy.xml"
+  }
+ ]
+}

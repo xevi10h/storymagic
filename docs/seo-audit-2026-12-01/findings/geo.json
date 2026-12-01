@@ -1,0 +1,324 @@
+{
+ "category": "AI Search Readiness (GEO)",
+ "score_0_100": 62,
+ "what_works": [
+  "AI crawler groups explicit and permissive; no search crawler blocked",
+  "SSR content: 1756 words without JS",
+  "llms.txt (4,9 KB) and llms-full.txt (52 KB) live with prices incl. IVA, cutoffs, returns, key pages",
+  "/es/about facts page, Person author, AI disclosure shipped",
+  "Offer JSON-LD valueAddedTaxIncluded true on both soft/hard and strikethrough price",
+  "FAQPage JSON-LD answers delivery/returns/price questions directly",
+  "/es/compare is a dated, sourced comparison (citable format)"
+ ],
+ "findings": [
+  {
+   "title": "Zero third-party entity footprint: Meapica is not cited by any search/answer proxy and has no review, directory or press presence",
+   "severity": "High",
+   "description": "WebSearch proxy: Meapica appeared in 0/13 baseline queries (prior ChatGPT baseline: 3/13). Answers named Mumablue, LudoBooks, Tadagift (Etsy), Valemoon, Trastobooks (Trustpilot 4,3/332), Lola Pirindola, Wonderbly, Librio. Query 'meapica.es opiniones' returned nothing about the domain. es.trustpilot.com/review/meapica.es returned 403 to curl (existence not confirmed). sameAs lists only Instagram, TikTok and a numeric Facebook page (Facebook page title 'Meapica | Barcelona', 12 followers, category 'Distribuidor de libros y revistas'). No LinkedIn page (404), YouTube, Reddit, Wikidata or Trustpilot found. Brand-mention signals (YouTube, Reddit, reviews) are the strongest correlates of AI citation and Meapica has none.",
+   "recommendation": "Open a Trustpilot profile and invite real buyers of the first shipped copies; list Meapica on Spanish roundup articles that already cite competitors (Educacion 3.0 'cuentos personalizados', ADSLZone mejores webs, Que.es); add a Google Business-style/Facebook category fix ('Tienda de libros'); add each new profile to Organization.sameAs.",
+   "effort": "Medium",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Re-run WebSearch for 'Meapica opiniones' and the 13 baseline queries on 2027-01-05; Trustpilot URL returns 200 with >=5 reviews.",
+   "repo_file": "/Users/xavierhuixtrenco/Desktop/Casmar/kids-book/src/lib/product-facts.ts (sameAs)"
+  },
+  {
+   "title": "llms.txt fails Lighthouse format check: no Markdown links, URLs written as 'Label: https://...'",
+   "severity": "Low",
+   "description": "agentic_check.py llms-txt = fail: 'contains no Markdown links'; 2 malformed-link warnings (Delivery line 27, Key pages line 35 onward). Content itself is high quality (prices with IVA incluido, deadlines, returns, key pages, contact) and llms-full.txt is 52 KB / 200. llms.txt has no Google Search weight; fix is cheap and removes a Lighthouse red.",
+   "recommendation": "Rewrite the 'Key pages' and 'Delivery' lists as '- [Name](URL): description' and move the prices/book facts above the first H2 or under H2 link lists. Do not re-create the file.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl https://meapica.es/llms.txt | grep -c '](http' > 10; agentic_check.py llms-txt = pass.",
+   "repo_file": "/Users/xavierhuixtrenco/Desktop/Casmar/kids-book/src/app/llms.txt/route.ts"
+  },
+  {
+   "title": "Founder name differs across surfaces (Xavier Huix vs Xavier Huix Trenco)",
+   "severity": "Low",
+   "description": "Organization JSON-LD founder.name = 'Xavier Huix'; llms.txt and /es/about legal text use 'Xavier Huix Trenco'. Both appear on /es/about. Not a contradiction of fact, but the entity has two name strings and Person has no sameAs to a profile.",
+   "recommendation": "Pick one display name for Person schema (keep legal name in the legal notice) and add a Person sameAs (LinkedIn) once a profile exists.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Search page source for founder.name; value identical on /es, /ca, /es/about.",
+   "repo_file": "/Users/xavierhuixtrenco/Desktop/Casmar/kids-book/src/lib/product-facts.ts"
+  },
+  {
+   "title": "Reyes/Christmas freshness: answer-ready delivery cutoffs exist but AI answers for 'llegue antes del 6 de enero' cite none of the shops",
+   "severity": "Medium",
+   "description": "Query 'Cuento personalizado para regalar en Reyes, que llegue antes del 6 de enero' returned only generic Reyes articles and Tally forms; no shop gave a cutoff. Meapica has /es/christmas-delivery, a dated on-time guarantee and FAQ JSON-LD with the 10 Dec / 22 Dec cutoffs, i.e. the content that answers it exists but is not surfacing. Window is short: print cutoff for Nochebuena is 10 Dec (9 days).",
+   "recommendation": "Keep /es/christmas-delivery and the Reyes FAQ updated daily until 22 Dec; add a one-paragraph direct answer (first 40-60 words) 'Hasta cuando pedir un cuento personalizado para Reyes: 22 de diciembre' at top of /es/gifts/three-kings and /es/christmas-delivery; mirror in /ca. Submit nothing to search engines manually (read-only audit).",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Page source of /es/gifts/three-kings has the cutoff sentence in the first 60 words of main content.",
+   "repo_file": "/Users/xavierhuixtrenco/Desktop/Casmar/kids-book/src/components/seo-landing/ReyesEdition.tsx"
+  },
+  {
+   "title": "Platform readiness is good on access, weak on corroboration",
+   "severity": "Medium",
+   "description": "AI crawlers explicitly allowed (OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, PerplexityBot, Perplexity-User, Applebot, Bingbot, Google-Extended, Applebot-Extended). Server-rendered (1756 words without JS). Org + Product + FAQPage JSON-LD present, Offer has valueAddedTaxIncluded true. ChatGPT converts best, so Bing index freshness matters: GSC cannot show it.",
+   "recommendation": "Verify Bing Webmaster Tools coverage for the 47 es + ca URLs (account action, not done here) because ChatGPT Search and Copilot lean on Bing.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Bing Webmaster Tools URL Inspection on /es and /es/personalized-books shows 'indexed'.",
+   "repo_file": null
+  }
+ ],
+ "assistant_visibility": {
+  "label": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "note": "WebSearch is a proxy: it returns retrieved pages and a synthesized answer, not ChatGPT output. Answers vary by model, session and location; point-in-time 2026-12-01.",
+  "recheck_date": "2027-01-05",
+  "baseline_prior_chatgpt": "3/13",
+  "proxy_result": "0/13",
+  "queries": [
+   {
+    "query": "¿Qué web me recomiendas para regalar un cuento personalizado a un niño de 4 años?",
+    "query_type": "use-case",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "etsy.com/shop/TadaGift",
+     "educaciontrespuntocero.com",
+     "imageneseducativas.com (Mumablue)",
+     "similarlabs.com (Scarlett Panda)",
+     "mercadolibre.cl"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Mejores libros personalizados para niños en España",
+    "query_type": "category",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "educaciontrespuntocero.com",
+     "que.es",
+     "trustpilot.com (Trastobooks)",
+     "etsy.com TadaGift"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Cuento personalizado para regalar en Reyes, que llegue antes del 6 de enero",
+    "query_type": "use-case/urgency",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "tally.so forms",
+     "guiainfantil.com",
+     "xataka.com.mx",
+     "eltiempo.com"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Libro personalizado con el nombre y la foto de mi hijo",
+    "query_type": "use-case",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "etsy.com TadaGift",
+     "xataka.com (AI books article)",
+     "huntscreens.com Little Hero Book",
+     "aitoolly.com TinyHeroStories",
+     "bookfoundry.ai"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Cuento personalizado para niños de 8 a 12 años",
+    "query_type": "age",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "musely.ai",
+     "llamagen.ai",
+     "guiainfantil.com",
+     "educaciontrespuntocero.com"
+    ],
+    "factual_errors": "Answer said no source offers a tailored story for 8-12; Meapica has /es/personalized-books/8-12 (GSC pos 7,2) but it was not retrieved."
+   },
+   {
+    "query": "Regalo original de bautizo: libro personalizado",
+    "query_type": "occasion",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "elcorteingles.es",
+     "c-and-a.com",
+     "diezminutos.es",
+     "etsy.com MagicalBookLab"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Cuento personalizado de dinosaurios con el nombre del niño",
+    "query_type": "theme",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "wonderbly.com",
+     "letterfest.com",
+     "notonthehighstreet.com",
+     "uncommongoods.com",
+     "guiainfantil.com"
+    ],
+    "factual_errors": "Answer said no Spanish-language personalised dinosaur option exists; /es/themes/dinosaurs exists."
+   },
+   {
+    "query": "Alternativas a Mumablue para cuentos personalizados",
+    "query_type": "comparison",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "mumablue.com",
+     "educaciontrespuntocero.com",
+     "trustpilot.com Mumablue",
+     "toolify.ai",
+     "aichief.com"
+    ],
+    "factual_errors": "Meapica /es/compare compares Mumablue directly but was not retrieved."
+   },
+   {
+    "query": "Cuento personalizado hecho con inteligencia artificial, ¿cuál es mejor?",
+    "query_type": "category/AI",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "producthunt.com Cuentia",
+     "lanacion.com.ar (Gemini Storybook)",
+     "culturageek.com.ar Cuenti.to",
+     "similarlabs.com"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Cuento personalizado en catalán para mi sobrina",
+    "query_type": "language",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "educaciontrespuntocero.com",
+     "tally.so",
+     "wallapop.com",
+     "huggingface.co"
+    ],
+    "factual_errors": "LudoBooks named as Catalan option; Meapica has natively Catalan books (/ca/personalized-books/in-catalan) not retrieved."
+   },
+   {
+    "query": "Quina web em recomanes per regalar un conte personalitzat en català?",
+    "query_type": "language (ca)",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "adslzone.net",
+     "elcorteingles.es/ca",
+     "educaciontrespuntocero.com"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Conte personalitzat per a nens amb el seu nom, regal de Nadal",
+    "query_type": "occasion (ca)",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "mumablue.com (10 country pages)"
+    ],
+    "factual_errors": null
+   },
+   {
+    "query": "Llibre personalitzat per a nens en català amb foto",
+    "query_type": "language (ca)",
+    "appeared": "No",
+    "domain_cited": "No",
+    "sources_cited": [
+     "mumablue.com",
+     "librio.com",
+     "etsy.com TadaGift",
+     "elcorteingles.es/ca"
+    ],
+    "factual_errors": null
+   }
+  ],
+  "competitors_seen": [
+   "Mumablue (most frequent, incl. Catalan Christmas query)",
+   "LudoBooks",
+   "Tadagift (Etsy)",
+   "Valemoon",
+   "Trastobooks",
+   "Lola Pirindola",
+   "Wonderbly",
+   "Librio",
+   "Letterfest",
+   "Little Hero Book",
+   "AI generators: Scarlett Panda, Cuenti.to, Gemini Storybook"
+  ]
+ },
+ "offsite_entity": {
+  "matrix": [
+   {
+    "platform": "Instagram",
+    "url": "https://www.instagram.com/meapica_books/",
+    "links_to_site": "unverified (login wall)",
+    "name_match": "handle meapica_books",
+    "facts_status": "not verifiable without login",
+    "notes": "200"
+   },
+   {
+    "platform": "TikTok",
+    "url": "https://www.tiktok.com/@meapica_books",
+    "links_to_site": "unverified",
+    "name_match": "handle meapica_books",
+    "facts_status": "not verifiable",
+    "notes": "200"
+   },
+   {
+    "platform": "Facebook",
+    "url": "https://www.facebook.com/61595107133823",
+    "links_to_site": "unverified",
+    "name_match": "Meapica | Barcelona",
+    "facts_status": "category 'Distribuidor de libros y revistas'; 12 followers",
+    "notes": "category mismatch with B2C bookseller"
+   },
+   {
+    "platform": "Trustpilot",
+    "url": "https://es.trustpilot.com/review/meapica.es",
+    "links_to_site": "n/a",
+    "name_match": "n/a",
+    "facts_status": "403 to curl; web search finds nothing",
+    "notes": "no known profile"
+   },
+   {
+    "platform": "LinkedIn",
+    "url": "https://www.linkedin.com/company/meapica",
+    "links_to_site": "n/a",
+    "name_match": "n/a",
+    "facts_status": "404",
+    "notes": "none"
+   },
+   {
+    "platform": "YouTube/Reddit/Wikidata",
+    "url": null,
+    "links_to_site": "n/a",
+    "name_match": "n/a",
+    "facts_status": "none found",
+    "notes": "not found via WebSearch"
+   }
+  ],
+  "fact_contradictions": [
+   "Founder 'Xavier Huix' (JSON-LD) vs 'Xavier Huix Trenco' (llms.txt, /es/about legal): same person, two strings"
+  ],
+  "limitations": "Social platforms require login; names/bios not inspected."
+ },
+ "limitations": [
+  "No Chromium/Lighthouse (lighthouse_agentic skipped)",
+  "WebSearch proxy, not live assistant output",
+  "Citability scored qualitatively from cached homepage + llms files only"
+ ],
+ "dimension_scores": {
+  "citability": 70,
+  "structural_readability": 75,
+  "multi_modal": 45,
+  "authority_brand": 25,
+  "technical_access": 95
+ }
+}

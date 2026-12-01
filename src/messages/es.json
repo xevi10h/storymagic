@@ -19,7 +19,7 @@
           "kicker": "Edición de Reyes",
           "heading": "«{title}»: el cuento de Reyes Magos con su nombre",
           "text": "Esta campaña hay una historia escrita para la noche del 5 de enero. Melchor, Gaspar y Baltasar llegan con sus camellos, tienen un problema y le nombran Paje Real para repartir los regalos antes del amanecer. Tú eliges qué encuentra en la ventana, qué Rey le acompaña y qué problema resuelven: unos camellos dormilones, un mapa volador o un saco descosido.",
-          "until": "Se puede pedir hasta el {date}",
+          "until": "Llega impreso para Reyes si lo pides hasta el {date}",
           "cta": "Crear su cuento de Reyes",
           "imageAlt": "Ilustración del cuento personalizado de Reyes Magos «{title}»"
         },
@@ -210,7 +210,7 @@
           "kicker": "Edición de Navidad",
           "heading": "«{title}»: el cuento de Navidad con su nombre",
           "text": "Esta campaña hay una historia escrita para Nochebuena. Un reno pequeñito aterriza en el balcón con una nota de Papá Noel: la magia de la Navidad se ha estropeado y su idea es la que puede arreglarla. Tú eliges qué aterriza en el balcón, quién le acompaña en el Polo Norte y qué se ha estropeado: una brújula loca, un reno que ya no brilla o una máquina que lo envuelve todo.",
-          "until": "Se puede pedir hasta el {date}",
+          "until": "Llega impreso por Nochebuena si lo pides hasta el {date}",
           "cta": "Crear su cuento de Navidad",
           "imageAlt": "Ilustración del cuento personalizado de Navidad «{title}»"
         },
@@ -218,7 +218,7 @@
           "kicker": "Edición del Tió",
           "heading": "«{title}»: el cuento del Tió con su nombre",
           "text": "Para las casas donde en Navidad se hace cagar el tió. Faltan tres días para Nochebuena y el Tió de la familia se ha escapado al bosque nevado, con manta y todo. Tú eliges la pista que sigue: las pieles de naranja que suben al pinar, unas huellas de palito junto al torrente o las rodadas del carro hasta la feria de Navidad.",
-          "until": "Se puede pedir hasta el {date}",
+          "until": "Llega impreso por Nochebuena si lo pides hasta el {date}",
           "cta": "Crear su cuento del Tió",
           "imageAlt": "Ilustración del cuento personalizado del Tió de Nadal «{title}»"
         }
@@ -746,6 +746,7 @@
     "advent": "Adviento"
   },
   "hero": {
+    "editionPdfOnTime": "En PDF llega a tiempo: lo recibes por email en cuanto lo pides",
     "eyebrow": "Cuentos personalizados para niños",
     "title": "El cuento que te pedirá <hl>otra vez</hl>",
     "subtitle": "Porque sale su nombre en la portada, su cara pintada en acuarela y la aventura que eliges tú. Impreso y en tu casa.",
@@ -3609,7 +3610,7 @@
     "messageLabel": "Mensaje en la tarjeta (opcional)",
     "messagePlaceholder": "Para que vivas tu propia aventura. Con cariño, los abuelos",
     "messageCount": "{count} de {max}",
-    "buy": "Comprar tarjeta regalo · {price}",
+    "buy": "Comprar tarjeta regalo · {price} IVA incluido",
     "secure": "Pago seguro con Stripe. Te la enviamos al momento por email.",
     "terms": "No caduca. Puedes desistir en 14 días si no se ha canjeado.",
     "termsLink": "Condiciones",
