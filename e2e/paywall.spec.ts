@@ -1,4 +1,6 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
+import { BLACK_FRIDAY } from "../src/lib/black-friday";
+import es from "../src/messages/es.json";
 
 // Paywall (screen 6) — every backend call is mocked (shared prod Supabase locally).
 //   npx playwright test e2e/paywall.spec.ts
@@ -244,8 +246,17 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
   }
 }
 
-// Black Friday 2026 (src/lib/black-friday.ts): 20 % on the book line only, struck list price +
-// Omnibus line per format, "otro código" for everyone, back to list prices on 1 December.
+// Seasonal −20 % (src/lib/black-friday.ts, Black Friday then the Christmas offer): 20 % on the book
+// line only, struck list price + Omnibus line per format, "otro código" for everyone, back to list
+// prices the day after BLACK_FRIDAY.to. Dates and labels come from the constants and es.json, so a
+// new window or label needs no test change.
+const OFFER_LAST_DAY = BLACK_FRIDAY.to;
+const DAY_AFTER_OFFER = new Date(Date.parse(`${BLACK_FRIDAY.to}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const offerEnd = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", ...o }).format(new Date(`${BLACK_FRIDAY.to}T00:00:00Z`));
+const OFFER_END_SHORT = offerEnd({ day: "numeric", month: "numeric" }); // "22/12"
+const OFFER_END_LONG = offerEnd({ day: "numeric", month: "long" }); // "22 de diciembre"
+const fill = (msg: string, date: string) => msg.replace("{date}", date);
+
 for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
   test.describe(`black friday ${vpName}`, () => {
     test.use(vp);
@@ -253,7 +264,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
     test(`sale prices, extra copy at full price, own code [es ${vpName}]`, async ({ page }) => {
       const errors = trackErrors(page);
       const bodies = await mockApi(page, { withPlan: true });
-      await page.goto(`/es/create/${STORY_ID}/preview?now=2026-11-30`);
+      await page.goto(`/es/create/${STORY_ID}/preview?now=${OFFER_LAST_DAY}`);
       await section(page).waitFor();
       if (vpName === "mobile") {
         // Sticky bar "desde": struck list price + sale price, not cut off at 390 px.
@@ -266,9 +277,9 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
       }
       await section(page).scrollIntoViewIfNeeded();
 
-      await expect(page.getByTestId("black-friday")).toContainText(/Black Friday −20\s%/);
-      await expect(page.getByTestId("black-friday")).toContainText("hasta el 30/11");
-      await expect(page.getByTestId("code-note")).toContainText("hasta el 30 de noviembre");
+      await expect(page.getByTestId("black-friday")).toContainText(es.blackFriday.label);
+      await expect(page.getByTestId("black-friday")).toContainText(fill(es.blackFriday.untilShort, OFFER_END_SHORT));
+      await expect(page.getByTestId("code-note")).toContainText(fill(es.blackFriday.panelDetail, OFFER_END_LONG));
       await expect(page.getByTestId("sale-softcover")).toContainText(/34,90\s*€\s*27,92\s*€/);
       await expect(page.getByTestId("sale-hardcover")).toContainText(/49,90\s*€\s*39,92\s*€/);
       await expect(page.getByTestId("lowest30-softcover")).toHaveText(/Precio más bajo de los últimos 30 días: 34,90\s*€/);
@@ -299,9 +310,9 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
       expect(errors).toEqual([]);
     });
 
-    test(`1 December: list prices again [es ${vpName}]`, async ({ page }) => {
+    test(`day after the offer: list prices again [es ${vpName}]`, async ({ page }) => {
       await mockApi(page, { withPlan: true });
-      await page.goto(`/es/create/${STORY_ID}/preview?now=2026-12-01`);
+      await page.goto(`/es/create/${STORY_ID}/preview?now=${DAY_AFTER_OFFER}`);
       await section(page).waitFor();
       await expect(page.getByTestId("black-friday")).toHaveCount(0);
       await expect(page.getByTestId("sale-softcover")).toHaveCount(0);
