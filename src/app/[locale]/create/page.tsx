@@ -217,7 +217,11 @@ function CrearPageContent() {
         const character = { ...prev.character, ...updates };
         // Keep the hairstyle valid for the chosen gender (and rendered in the avatar matrix)
         if (updates.gender) character.hairstyle = normaliseHairstyle(updates.gender, character.hairstyle);
-        return { ...prev, character };
+        // A different child: the saved dedication names the previous one ("Per a tu, Ian"
+        // printed in Kai's book, 2026-12-02). Drop it so handleCreate writes the default.
+        const renamed =
+          updates.name !== undefined && firstName(updates.name.trim()) !== firstName(prev.character.name.trim());
+        return renamed ? { ...prev, character, dedication: "" } : { ...prev, character };
       });
     },
     [setState],
