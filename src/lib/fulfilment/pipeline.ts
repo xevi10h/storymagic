@@ -8,6 +8,7 @@
 //
 //   lease → final images via src/lib/ai/final-book.ts (final sheet → 12 scenes +
 //   print-size cover + hero portrait, each checkpointed → QA passes on all of them, checkpointed)
+//   → [operator print hold? stop here until released, see holdForOperator]
 //   → finalize (story 'ready') → customer book PDF (every format, book-pdfs)
 //   → per order: "book ready" email with its tokenised download link
 //   → per physical order: build print files → validation gate → Gelato submit
@@ -57,6 +58,7 @@ import {
   isExcludedSpanishPostcode,
   isFinalStage,
   isOrderForActiveStripeMode,
+  isPrintHeld,
   isUsableStoredImage,
   splitAddressLines,
   validateSourceImages,
@@ -103,6 +105,7 @@ export type AdvanceState =
   | "in_progress" // progress made, more work remains (next run continues)
   | "busy" // another run holds the lease
   | "blocked" // provider unavailable / failure recorded; retried later with backoff
+  | "held" // operator print hold: final images rendered, nothing finalized/emailed/printed until released
   | "not_found"
   | "not_paid"
   | "not_completable";
@@ -211,12 +214,15 @@ export async function advanceStoryFulfilment(
         await supabase.from("stories").update({ status: "completing" }).eq("id", storyId).eq("status", "preview");
         ctx.story.status = "completing";
       }
-      const finished = await runGeneration(ctx);
-      if (!finished) {
+      const outcome = await runGeneration(ctx);
+      if (outcome === "pending") {
         await releaseLease(ctx, SUCCESSFUL_RUN);
         return { state: "in_progress", generationDone: false };
       }
     }
+
+    // ── Operator print hold: nothing below (PDF, emails, Gelato) until released ──
+    if (isPrintHeld(ctx.story)) return await holdForOperator(ctx);
 
     // ── Post-generation (idempotent per order) ─────────────────────────────────
     const pending = await runOrderFulfilment(ctx);
@@ -282,8 +288,12 @@ async function releaseLease(
 
 // ── Generation ───────────────────────────────────────────────────────────────
 
-/** Returns true when generation is finished (story is 'ready'); false = continue next run. */
-async function runGeneration(ctx: RunContext): Promise<boolean> {
+/**
+ * "done" = story finalized ('ready'); "pending" = continue next run; "held" = every
+ * final image is rendered + QA'd but an operator print hold keeps the story
+ * 'completing' (no final_generated_at, so no "book ready" email and no Gelato).
+ */
+async function runGeneration(ctx: RunContext): Promise<"done" | "pending" | "held"> {
   const generated = ctx.story.generated_text as unknown as ImageGeneratedText | null;
   if (!generated?.scenes?.length) throw new Error("Story has no generated text");
   if (!generated.imagePlan) {
@@ -314,10 +324,35 @@ async function runGeneration(ctx: RunContext): Promise<boolean> {
   console.log(
     `[fulfilment] Story ${ctx.storyId}: images ${progress.done ? "done" : "in progress"} — rendered [${progress.rendered.map(shotName).join(", ")}], repaired [${progress.repaired.map(shotName).join(", ")}], $${progress.costUsd.toFixed(2)} this run`,
   );
-  if (!progress.done) return false;
+  if (!progress.done) return "pending";
+  if (isPrintHeld(ctx.story)) return "held";
 
   await finalizeGeneration(ctx);
-  return true;
+  return "done";
+}
+
+/**
+ * Print hold reached: the final images are ready for the operator to retouch.
+ * A clean run (failure streak reset), one operator email per hold (the cron stops
+ * invoking the story once final_qa_done_at is set, logic.printHoldCronAction), and
+ * nothing at all for the customer: she keeps seeing "your book is being made".
+ */
+async function holdForOperator(ctx: RunContext): Promise<AdvanceResult> {
+  await releaseLease(ctx, SUCCESSFUL_RUN);
+  console.log(`[fulfilment] Story ${ctx.storyId}: print hold (${ctx.story.print_hold_reason}) — final images ready, waiting for the operator`);
+  await alertOperator(ctx.supabase, {
+    key: `print-hold:${ctx.storyId}`,
+    subject: `Book on print hold: final images ready to retouch (story ${ctx.storyId})`,
+    lines: [
+      `Reason: ${ctx.story.print_hold_reason}`,
+      `Orders: ${ctx.orders.map((o) => `${o.id} (${o.format})`).join(", ")}`,
+      "Nothing was sent to the customer or Gelato. Retouch the final images (story_illustrations.image_url, cover_image_url + imageAssets.finalCover/finalHero/finalMap: new paths, keep render_stage), then release:",
+      `npx tsx --env-file=.env.local scripts/print-hold.mts release ${ctx.storyId}`,
+      ...ctx.orders.map((o) => `Admin: ${adminOrderUrl(o.id)}`),
+    ],
+    dedupeSeconds: 30 * 24 * 3600,
+  });
+  return { state: "held", generationDone: GENERATION_DONE_STATUSES.has(ctx.story.status) };
 }
 
 /** Every save is a checkpoint: a later run resumes from exactly this state. */

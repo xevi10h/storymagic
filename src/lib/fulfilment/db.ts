@@ -35,6 +35,8 @@ export type StoryFulfilmentColumns = {
   final_qa_pass: number;
   final_qa_done_at: string | null;
   final_generated_at: string | null;
+  // 20261203120000_print_hold.sql (operator print hold; set/cleared by scripts/print-hold.mts)
+  print_hold_reason: string | null;
   // 20261003200655_funnel_and_preview_reminders.sql (set by a trigger; the app only reads them)
   generation_started_at: string | null;
   preview_ready_at: string | null;

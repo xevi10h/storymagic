@@ -174,6 +174,29 @@ export function isExcludedSpanishPostcode(postcode: string | null | undefined): 
   return /^(35|38|51|52)\d{3}$/.test((postcode ?? "").replace(/\s/g, ""));
 }
 
+// ── Print hold (operator retouch before the book is finalized) ──────────────
+
+/**
+ * stories.print_hold_reason (20261203120000_print_hold.sql): an operator parks a paid
+ * book to retouch its final images by hand. The pipeline renders + QAs every image,
+ * then stops BEFORE finalize: no customer PDF, no "book ready" / "in production"
+ * email, no Gelato submit until the column is cleared (scripts/print-hold.mts release).
+ */
+export function isPrintHeld(story: { print_hold_reason?: string | null }): boolean {
+  return !!story.print_hold_reason?.trim();
+}
+
+/**
+ * Fulfilment cron for one story: "none" = not held (normal rules), "run" = held but
+ * its final images/QA are not done yet (keep invoking /complete, never escalate it as
+ * stranded: the wait is deliberate), "skip" = held and ready for the operator (stop
+ * invoking it; the pipeline alerted the operator once).
+ */
+export function printHoldCronAction(story: { print_hold_reason?: string | null; final_qa_done_at?: string | null }): "none" | "run" | "skip" {
+  if (!isPrintHeld(story)) return "none";
+  return story.final_qa_done_at ? "skip" : "run";
+}
+
 // ── Confirmation email retry ─────────────────────────────────────────────────
 
 /**

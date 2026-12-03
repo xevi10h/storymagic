@@ -15,6 +15,8 @@ import {
   finalStageMarker,
   isExcludedSpanishPostcode,
   isOrderForActiveStripeMode,
+  isPrintHeld,
+  printHoldCronAction,
   isUsableStoredImage,
   pickTracking,
   selectScenesToRender,
@@ -239,3 +241,16 @@ console.log("confirmation retry ✓");
   }
 }
 console.log("address lines ✓");
+
+// Print hold (2026-12-03): images render, nothing is finalized/emailed/printed until released.
+{
+  assert.equal(isPrintHeld({ print_hold_reason: null }), false);
+  assert.equal(isPrintHeld({}), false, "column missing = not held");
+  assert.equal(isPrintHeld({ print_hold_reason: "   " }), false, "blank reason = not held");
+  assert.equal(isPrintHeld({ print_hold_reason: "birthmark hand edit" }), true);
+  assert.equal(printHoldCronAction({ print_hold_reason: null, final_qa_done_at: null }), "none");
+  assert.equal(printHoldCronAction({ print_hold_reason: null, final_qa_done_at: "2026-12-03T10:00:00Z" }), "none", "released books follow the normal rules");
+  assert.equal(printHoldCronAction({ print_hold_reason: "x", final_qa_done_at: null }), "run", "held: keep rendering the final images");
+  assert.equal(printHoldCronAction({ print_hold_reason: "x", final_qa_done_at: "2026-12-03T10:00:00Z" }), "skip", "held + images ready: stop invoking, no stranded alert");
+}
+console.log("print hold ✓");

@@ -12,6 +12,7 @@ import {
   GELATO_MAX_ATTEMPTS,
   GELATO_STUCK_PRODUCING_HOURS,
   isOrderForActiveStripeMode,
+  printHoldCronAction,
 } from "@/lib/fulfilment/logic";
 import { getPrintOrder } from "@/lib/gelato/orders";
 
@@ -102,6 +103,23 @@ export async function GET(request: Request) {
   const escalate: typeof orders = [];
   const skipped: Array<{ orderId: string; reason: string }> = [];
 
+  // Operator print holds (stories.print_hold_reason): rendered until the final images
+  // are done, then left alone until released; never escalated as stranded (deliberate wait).
+  const printHolds = new Map<string, "run" | "skip">();
+  const orderStoryIds = [...new Set((orders ?? []).map((o) => o.story_id).filter((id): id is string => !!id))];
+  if (orderStoryIds.length > 0) {
+    const { data: held, error: heldErr } = await admin
+      .from("stories")
+      .select("id, print_hold_reason, final_qa_done_at")
+      .in("id", orderStoryIds)
+      .not("print_hold_reason", "is", null);
+    if (heldErr) return NextResponse.json({ error: heldErr.message }, { status: 500 });
+    for (const s of held ?? []) {
+      const action = printHoldCronAction(s);
+      if (action !== "none") printHolds.set(s.id, action);
+    }
+  }
+
   for (const order of orders ?? []) {
     if (!isOrderForActiveStripeMode(order)) {
       skipped.push({ orderId: order.id, reason: "other Stripe mode / mock order" });
@@ -112,7 +130,12 @@ export async function GET(request: Request) {
       skipped.push({ orderId: order.id, reason: "story deleted" });
       continue;
     }
-    if (fulfilmentAgeHours(order, now) > AUTO_PROCESS_MAX_AGE_HOURS) {
+    const hold = printHolds.get(order.story_id);
+    if (hold === "skip") {
+      skipped.push({ orderId: order.id, reason: "print hold: final images ready, waiting for the operator" });
+      continue;
+    }
+    if (!hold && fulfilmentAgeHours(order, now) > AUTO_PROCESS_MAX_AGE_HOURS) {
       escalate.push(order);
       continue;
     }
