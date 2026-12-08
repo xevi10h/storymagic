@@ -12,27 +12,30 @@ import {
   spainToday,
 } from "./shipping.ts";
 
-// Today's cut-offs: 24 Dec − 8 days − 6 buffer = 10 Dec; 5 Jan − 14 = 22 Dec.
+// Cut-offs: 24 Dec − 8 days − 6 buffer = 10 Dec (2026: closed early on 7 Dec by CUTOFF_OVERRIDES); 5 Jan − 14 = 22 Dec.
 
 // ── Out of season (late September): countdown to Christmas, no banner ───────
 assert.equal(giftSeason("2026-09-29").christmasYear, 2026);
 assert.equal(seasonBanner("2026-09-29"), null);
 assert.equal(seasonBanner("2026-10-31"), null);
-assert.deepEqual(nextPhysicalCutoff("2026-09-29"), { occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 72 });
+assert.deepEqual(nextPhysicalCutoff("2026-09-29"), { occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 69 });
 
 // ── Mid-November: banner on, nearest cut-off = Christmas ─────────────────────
-assert.deepEqual(seasonBanner("2026-11-01"), { kind: "physical", occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 39 });
-assert.deepEqual(seasonBanner("2026-11-15"), { kind: "physical", occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 25 });
+assert.deepEqual(seasonBanner("2026-11-01"), { kind: "physical", occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 36 });
+assert.deepEqual(seasonBanner("2026-11-15"), { kind: "physical", occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 22 });
 assert.deepEqual(formatDeadlines("2026-11-15", "hardcover", "christmas"), [
-  { regions: ["peninsula", "baleares"], lastOrderDate: "2026-12-10", daysLeft: 25, open: true },
+  { regions: ["peninsula", "baleares"], lastOrderDate: "2026-12-07", daysLeft: 22, open: true },
 ]);
 assert.deepEqual(formatDeadlines("2026-11-15", "softcover", "reyes"), [
   { regions: ["peninsula", "baleares"], lastOrderDate: "2026-12-22", daysLeft: 37, open: true },
 ]);
 
 // ── The day of a cut-off is still open (0 days left) ─────────────────────────
-assert.deepEqual(seasonBanner("2026-12-10"), { kind: "physical", occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 0 });
-assert.equal(formatDeadlines("2026-12-10", "hardcover", "christmas")[0].open, true);
+assert.deepEqual(seasonBanner("2026-12-07"), { kind: "physical", occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 0 });
+assert.equal(formatDeadlines("2026-12-07", "hardcover", "christmas")[0].open, true);
+// 2026 override: on 8 Dec Christmas is closed and the banner already shows Reyes
+assert.equal(formatDeadlines("2026-12-08", "softcover", "christmas")[0].open, false);
+assert.deepEqual(seasonBanner("2026-12-08"), { kind: "physical", occasion: "reyes", lastOrderDate: "2026-12-22", daysLeft: 14 });
 // next day: Christmas closed, banner moves to Reyes
 assert.equal(formatDeadlines("2026-12-11", "hardcover", "christmas")[0].open, false);
 assert.deepEqual(seasonBanner("2026-12-11"), { kind: "physical", occasion: "reyes", lastOrderDate: "2026-12-22", daysLeft: 11 });
@@ -55,8 +58,9 @@ assert.equal(formatDeadlines("2027-01-06", "hardcover", "reyes")[0].lastOrderDat
 
 // ── On-time guarantee: advertised from 1 Nov while a cut-off is open, never for a past date ──
 assert.deepEqual(openGuaranteeCutoffs("2026-10-31"), {}, "not before November");
-assert.deepEqual(openGuaranteeCutoffs("2026-11-01"), { christmas: "2026-12-10", reyes: "2026-12-22" });
-assert.deepEqual(openGuaranteeCutoffs("2026-12-10"), { christmas: "2026-12-10", reyes: "2026-12-22" }, "the cut-off day itself counts");
+assert.deepEqual(openGuaranteeCutoffs("2026-11-01"), { christmas: "2026-12-07", reyes: "2026-12-22" });
+assert.deepEqual(openGuaranteeCutoffs("2026-12-07"), { christmas: "2026-12-07", reyes: "2026-12-22" }, "the cut-off day itself counts");
+assert.deepEqual(openGuaranteeCutoffs("2026-12-08"), { reyes: "2026-12-22" }, "2026 override closed Christmas");
 assert.deepEqual(openGuaranteeCutoffs("2026-12-11"), { reyes: "2026-12-22" });
 assert.deepEqual(openGuaranteeCutoffs("2026-12-22"), { reyes: "2026-12-22" });
 assert.deepEqual(openGuaranteeCutoffs("2026-12-23"), {}, "after the Reyes cut-off: no promise");
@@ -108,8 +112,9 @@ console.log("reyes reminder window ✓");
 {
   const { arrivalPromise } = await import("./shipping.ts");
   assert.equal(arrivalPromise("2026-10-20", "hardcover"), null, "no promise before 1 Nov");
-  assert.deepEqual(arrivalPromise("2026-11-09", "hardcover"), { kind: "on_time", occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 31 });
-  assert.deepEqual(arrivalPromise("2026-12-10", "softcover"), { kind: "on_time", occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 0 });
+  assert.deepEqual(arrivalPromise("2026-11-09", "hardcover"), { kind: "on_time", occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 28 });
+  assert.deepEqual(arrivalPromise("2026-12-07", "softcover"), { kind: "on_time", occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 0 });
+  assert.deepEqual(arrivalPromise("2026-12-08", "hardcover"), { kind: "on_time", occasion: "reyes", lastOrderDate: "2026-12-22", daysLeft: 14 }, "2026 override");
   assert.deepEqual(arrivalPromise("2026-12-11", "softcover"), { kind: "on_time", occasion: "reyes", lastOrderDate: "2026-12-22", daysLeft: 11 });
   assert.deepEqual(arrivalPromise("2026-12-23", "hardcover"), { kind: "late", occasion: "christmas" }, "PDF still in time for Christmas");
   assert.deepEqual(arrivalPromise("2026-12-30", "hardcover"), { kind: "late", occasion: "reyes" });

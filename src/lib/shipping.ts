@@ -26,11 +26,20 @@ export function reyesDeliverBy(year: number): string {
   return `${year}-01-05`;
 }
 
+/**
+ * Owner overrides that close a printed cut-off EARLIER than the formula, keyed by the deliver-by date.
+ * 2026-12-08: Gelato's two Spanish printers shipped nothing from 01-02 Dec, so the Christmas cut-off
+ * closes on 7 Dec (printed books now promise Reyes; Christmas = PDF only). Never used to extend a cut-off.
+ */
+export const CUTOFF_OVERRIDES: Record<string, string> = { "2026-12-24": "2026-12-07" };
+
 /** Last day (YYYY-MM-DD) to order so the book arrives by `deliverBy` (YYYY-MM-DD). */
 export function lastOrderDate(deliverBy: string, format: PhysicalFormat, region: ShippingRegion, bufferDays = PEAK_BUFFER_DAYS): string {
   const d = new Date(`${deliverBy}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - DELIVERY_DAYS[format][region].max - bufferDays);
-  return d.toISOString().slice(0, 10);
+  const computed = d.toISOString().slice(0, 10);
+  const override = CUTOFF_OVERRIDES[deliverBy];
+  return override && override < computed ? override : computed;
 }
 
 /** Every cut-off for one deadline, for the Reyes page / banner. */

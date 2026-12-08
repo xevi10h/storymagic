@@ -92,7 +92,7 @@ assert.equal(madridHour(Date.parse("2026-12-05T22:30:00Z")), 23, "CET = UTC+1");
 
 // ── Deadline line (single source: src/lib/shipping.ts) ──────────────────────
 const october = reminderDeadline(nextPhysicalCutoff("2026-10-03"), false, "christmas");
-assert.deepEqual(october, { kind: "printed", occasion: "christmas", lastOrderDate: "2026-12-10", daysLeft: 68 });
+assert.deepEqual(october, { kind: "printed", occasion: "christmas", lastOrderDate: "2026-12-07", daysLeft: 65 });
 assert.equal(reminderDeadline(nextPhysicalCutoff("2026-03-01"), false, "christmas"), null, "no Christmas cut-off quoted in March");
 const afterChristmasCutoff = reminderDeadline(nextPhysicalCutoff("2026-12-15"), true, "christmas");
 assert.equal(afterChristmasCutoff?.kind === "printed" && afterChristmasCutoff.occasion, "reyes");
@@ -124,7 +124,7 @@ for (const locale of ["es", "ca", "en", "fr"] as const) {
     assert.ok(mail.html.includes("hola@meapica.es"), `${where} address to object (LSSI 22.1)`);
     assert.ok(mail.html.includes(`src="${COVER}"`), `${where} cover image`);
     assert.ok(mail.html.split(PREVIEW).length >= 3 && mail.text.includes(PREVIEW), `${where} preview link (image + button)`);
-    assert.ok(/10 (de |d')?(diciembre|desembre|December|décembre)/.test(mail.text), `${where} printed cut-off date: ${mail.text}`);
+    assert.ok(/7 (de |d')?(diciembre|desembre|December|décembre)/.test(mail.text), `${where} printed cut-off date: ${mail.text}`);
     if (stage === 2) assert.ok(mail.text.includes(VAT[locale]), `${where} prices carry their VAT treatment`);
     assert.ok(!mail.text.includes("<strong>"), `${where} plain text has no markup`);
   }

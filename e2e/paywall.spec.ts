@@ -108,8 +108,8 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
         // Under the pay button: the on-time guarantee (2026-11-21, both cut-offs open on 12 Nov) and the ways to pay.
         await expect(page.getByTestId("guarantee")).toContainText(
           locale === "es"
-            ? /Llega a tiempo o te devolvemos el dinero[\s\S]*10 de diciembre[\s\S]*Nochebuena[\s\S]*22 de diciembre[\s\S]*Reyes/
-            : /Arriba a temps o et tornem els diners[\s\S]*10 de desembre[\s\S]*nit de Nadal[\s\S]*22 de desembre[\s\S]*Reis/,
+            ? /Llega a tiempo o te devolvemos el dinero[\s\S]*7 de diciembre[\s\S]*Nochebuena[\s\S]*22 de diciembre[\s\S]*Reyes/
+            : /Arriba a temps o et tornem els diners[\s\S]*7 de desembre[\s\S]*nit de Nadal[\s\S]*22 de desembre[\s\S]*Reis/,
         );
         await expect(page.getByTestId("pay-methods")).toContainText(/Bizum[\s\S]*Apple Pay[\s\S]*Google Pay/);
         // Second decider: both WhatsApp buttons carry the message and the share link.
@@ -381,7 +381,7 @@ test("guarantee follows the open cut-offs and the format", async ({ page }) => {
 
 test("hero and ad landing: one guarantee line near the price while a cut-off is open", async ({ page }) => {
   await page.goto("/es?now=2026-11-20");
-  await expect(page.getByTestId("guarantee-line").first()).toHaveText(/Llega para Nochebuena o te devolvemos el dinero · pide hasta el 10 de diciembre/);
+  await expect(page.getByTestId("guarantee-line").first()).toHaveText(/Llega para Nochebuena o te devolvemos el dinero · pide hasta el 7 de diciembre/);
   await page.goto("/ca?now=2026-12-20");
   await expect(page.getByTestId("guarantee-line").first()).toHaveText(/Arriba per a Reis o et tornem els diners · demana'l fins al 22 de desembre/);
   await page.goto("/es/l/soy-yo?now=2026-11-20");

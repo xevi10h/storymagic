@@ -782,3 +782,24 @@ Design canvas: https://claude.ai/artifact/Epbcy1FwfVM2HLugAiynVo (account home, 
 - [ ] April: Sant Jordi edition (1-23 April).
 - [ ] With repeat data: Club Meapica subscription. Checkout upsells: extra copy for grandparents, 2-volume pack.
 - Metrics: % orders from returning customers, books per family at 90 days, average order value.
+## Painting screen + preview follow-ups (2026-11-16)
+
+- **Decided 2026-11-16 (owner): reuse.** The final book must keep the approved preview cover + scenes 1-3 (upscaled to print size) and paint only the other 9 in the same look. Today `final-book.ts` repaints everything from new sheets, so the drawings change after purchase. Open questions: upscaler (1024² medium → 2432² / cover 2672×2912), and making scenes 4-12 match the preview sheets' style.
+- `BookRevealOverlay` still shows the bare cover art (no title): make it the same printed-book mockup as the painting screen.
+- Cover cross-fade in `CoverFace` when the painted art replaces the plain board.
+
+
+## Second print supplier, backup to Gelato (researched 2026-12-08)
+
+Trigger: from 01-02/12/2026 both Spanish Gelato facilities (0d9e7387, 5c163013) stopped shipping, 22 orders stuck in production. Research only, nothing integrated.
+
+| Supplier | API + webhooks | Spec fit (200x200, 30 pp, 170 gsm silk) | 1 copy + shipping ES (ex VAT) | Notes |
+|---|---|---|---|---|
+| Gelato (current) | yes | exact | soft ~17,15 € / hard ~19,40 € | 3-5 days normally |
+| Peecho (Prodigi Group) | yes, test env | 210x210; soft 150 gsm silk, hard 200 gsm gloss | soft 18,06 € / hard 19,74 € | 4-6 d production; Trustpilot 3.1, weak support; EU plant not verified |
+| Cloudprinter | yes, CloudSignal | 21x21 hard verified; soft + 170 gsm not verified | no public prices (free account) | broker, ES in network; 3-4 d production |
+| Lulu Print API | yes, sandbox | 8.5x8.5" only; soft min 32 pp; ~118 gsm | soft ~17,56 € / hard ~23,72 € (Mail) | Mail to ES 12-14 days, too slow |
+| Spanish printers (Podiprint, Pixartprinting, Bubok, Ulzama) | none public | none verified for 1-copy square hardcover | not public | Pixart prints in Italy; Podiprint needs Bibliolink check |
+
+Next: in January order 1 sample each of Peecho (no account needed) and Cloudprinter (free account, price check 21x21) to Barcelona, compare paper and real delivery time, then add a supplier fallback in the fulfil cron when a Gelato facility ships nothing for 2 working days. Also: the printed Christmas cut-off (`src/lib/shipping.ts`, 8 + 6 buffer days → 10-12) assumes a working Gelato.
+- January 2027: delete the 2026 entry in `CUTOFF_OVERRIDES` (`src/lib/shipping.ts`) and its assertions in `shipping.check.mjs`, `check-preview-reminders.mts`, `e2e/paywall.spec.ts`.
