@@ -42,7 +42,7 @@ export function useSecondBookPromo(): string | null {
   const locale = useLocale();
   const today = useSeasonToday(null);
   if (!today) return null;
-  const cutoff = earliestPrintedCutoff(today, "reyes");
+  const cutoff = earliestPrintedCutoff(today, "reyes", { formula: true });
   if (!secondBookIssuing(today, cutoff)) return null;
   return t("secondBookPromo", { price: formatPrice(SECOND_BOOK_PRICE_CENTS, locale), until: formatSeasonDate(secondBookLastDay(cutoff), locale) });
 }

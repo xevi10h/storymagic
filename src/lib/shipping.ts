@@ -30,25 +30,33 @@ export function reyesDeliverBy(year: number): string {
  * Owner overrides that close a printed cut-off EARLIER than the formula, keyed by the deliver-by date.
  * 2026-12-08: Gelato's two Spanish printers shipped nothing from 01-02 Dec, so the Christmas cut-off
  * closes on 7 Dec (printed books now promise Reyes; Christmas = PDF only). Never used to extend a cut-off.
+ * 2026-12-17: Gelato's own estimate for orders from 14 Dec ends on 7 Jan, after Reyes. Owner decision:
+ * the Reyes promise ("llega a tiempo o te devolvemos el dinero") ends with the orders of 16 Dec
+ * (orders paid up to then keep it, terms section 5); printed books stay on
+ * sale with the real delivery window (DELIVERY_WINDOW_OVERRIDES) and Pack Reyes keeps the formula
+ * cut-off (22 Dec, `formula` below), as its terms say.
  */
-export const CUTOFF_OVERRIDES: Record<string, string> = { "2026-12-24": "2026-12-07" };
+export const CUTOFF_OVERRIDES: Record<string, string> = { "2026-12-24": "2026-12-07", "2027-01-05": "2026-12-16" };
 
-/** Last day (YYYY-MM-DD) to order so the book arrives by `deliverBy` (YYYY-MM-DD). */
-export function lastOrderDate(deliverBy: string, format: PhysicalFormat, region: ShippingRegion, bufferDays = PEAK_BUFFER_DAYS): string {
+/**
+ * Last day (YYYY-MM-DD) to order so the book arrives by `deliverBy` (YYYY-MM-DD).
+ * `formula` = without CUTOFF_OVERRIDES (sales windows such as Pack Reyes that are not an arrival promise).
+ */
+export function lastOrderDate(deliverBy: string, format: PhysicalFormat, region: ShippingRegion, bufferDays = PEAK_BUFFER_DAYS, formula = false): string {
   const d = new Date(`${deliverBy}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - DELIVERY_DAYS[format][region].max - bufferDays);
   const computed = d.toISOString().slice(0, 10);
-  const override = CUTOFF_OVERRIDES[deliverBy];
+  const override = formula ? undefined : CUTOFF_OVERRIDES[deliverBy];
   return override && override < computed ? override : computed;
 }
 
 /** Every cut-off for one deadline, for the Reyes page / banner. */
-export function orderCutoffs(deliverBy: string): Array<{ format: PhysicalFormat; region: ShippingRegion; lastOrderDate: string }> {
+export function orderCutoffs(deliverBy: string, formula = false): Array<{ format: PhysicalFormat; region: ShippingRegion; lastOrderDate: string }> {
   return (Object.keys(DELIVERY_DAYS) as PhysicalFormat[]).flatMap((format) =>
     (Object.keys(DELIVERY_DAYS[format]) as ShippingRegion[]).map((region) => ({
       format,
       region,
-      lastOrderDate: lastOrderDate(deliverBy, format, region),
+      lastOrderDate: lastOrderDate(deliverBy, format, region, PEAK_BUFFER_DAYS, formula),
     })),
   );
 }
@@ -131,9 +139,12 @@ export function formatDeadlines(today: string, format: PhysicalFormat, occasion:
     });
 }
 
-/** Earliest printed-book cut-off (any format/region) for an occasion in the season of `today`: valid for every buyer. */
-export function earliestPrintedCutoff(today: string, occasion: SeasonOccasion): string {
-  return orderCutoffs(giftSeason(today).deliverBy[occasion])
+/**
+ * Earliest printed-book cut-off (any format/region) for an occasion in the season of `today`: valid for every buyer.
+ * `formula` ignores CUTOFF_OVERRIDES (see lastOrderDate).
+ */
+export function earliestPrintedCutoff(today: string, occasion: SeasonOccasion, opts: { formula?: boolean } = {}): string {
+  return orderCutoffs(giftSeason(today).deliverBy[occasion], opts.formula)
     .map((c) => c.lastOrderDate)
     .sort()[0];
 }
@@ -318,8 +329,18 @@ export function addBusinessDays(from: string, days: number): string {
   return date;
 }
 
+/**
+ * Owner overrides of the promised window for orders placed in a date range (inclusive), when the printer's
+ * own estimate is longer than PROMISED_BUSINESS_DAYS.
+ * 2026-12-17: Gelato estimates 28 Dec – 7 Jan for orders from 14 Dec (Christmas backlog, Spanish printers).
+ */
+export const DELIVERY_WINDOW_OVERRIDES: { from: string; to: string; min: number; max: number }[] = [
+  { from: "2026-12-14", to: "2027-01-10", min: 7, max: 12 },
+];
+
 /** Earliest and latest arrival (YYYY-MM-DD) for a printed book ordered on `today`. */
 export function deliveryWindow(today: string, format: PhysicalFormat): { from: string; to: string } {
-  const { min, max } = PROMISED_BUSINESS_DAYS[format];
+  const override = DELIVERY_WINDOW_OVERRIDES.find((o) => today >= o.from && today <= o.to);
+  const { min, max } = override ?? PROMISED_BUSINESS_DAYS[format];
   return { from: addBusinessDays(today, min), to: addBusinessDays(today, max) };
 }

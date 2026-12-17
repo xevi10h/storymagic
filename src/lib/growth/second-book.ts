@@ -53,7 +53,7 @@ export async function ensureSecondBookCode(
 
   if (!row) {
     const today = spainToday();
-    const reyesCutoff = earliestPrintedCutoff(today, "reyes");
+    const reyesCutoff = earliestPrintedCutoff(today, "reyes", { formula: true });
     const earns = earnsSecondBookCode({ format: order.format, amountTotalCents: session.amount_total ?? 0, usedSecondBookCode, today, reyesCutoff });
     if (!earns || !(await getPromotionSetup()).secondBook) return null;
     const locale = opts.locale && LOCALES.has(opts.locale) ? opts.locale : "es";

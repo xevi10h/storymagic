@@ -166,7 +166,7 @@ const pdfOnly = buildPreviewReminderEmail({
   unsubscribeUrl: UNSUB,
 });
 assert.ok(pdfOnly.html.includes("D&#39;Artagnan") && !pdfOnly.html.includes("D'Artagnan"), "name escaped in HTML");
-assert.ok(pdfOnly.text.includes("ya no llega a tiempo para Reyes"));
+assert.ok(pdfOnly.text.includes("Ya no garantizamos que el libro impreso llegue a tiempo para Reyes"));
 // Unknown locale falls back to Spanish.
 assert.ok(buildPreviewReminderEmail({ locale: "de", stage: 1, childName: "Leo", previewUrl: PREVIEW, coverUrl: null, deadline: null, unsubscribeUrl: UNSUB }).subject.startsWith("El cuento de Leo"));
 

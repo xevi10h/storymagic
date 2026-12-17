@@ -966,7 +966,7 @@
     "deliveryA": "L'imprimim sota demanda a Europa tan bon punt fas la comanda i arriba en {minDays}-{maxDays} dies laborables, amb l'enviament inclòs. Enviem a l'Espanya peninsular i a les Balears (de moment no a Canàries, Ceuta ni Melilla).",
     "deliverySeason": "Per tenir-lo a casa per Nadal, demana'l fins al {christmasDate}; per a Reis, fins al {reyesDate}.",
     "deliverySeasonReyes": "Per tenir-lo a casa abans de Reis, demana'l fins al {reyesDate}.",
-    "deliverySeasonPdf": "El llibre imprès ja no arriba a temps per a Reis, però el conte en PDF sí: t'arriba per correu després del pagament, normalment en menys d'una hora.",
+    "deliverySeasonPdf": "Ja no podem garantir que el llibre imprès arribi a temps per a Reis, però el conte en PDF sí: t'arriba per correu després del pagament, normalment en menys d'una hora.",
     "deliveryDatesLink": "Veure totes les dates límit",
     "priceQ": "Quant costa i què inclou?",
     "priceA": "Tapa tova, {softcover}. Tapa dura, {hardcover}. Només el PDF, {pdf}. Tots els preus porten l'IVA inclòs. El llibre imprès inclou l'enviament i el PDF del conte complet.",
@@ -1590,7 +1590,7 @@
         },
         "late": {
           "christmas": "Imprès ja no arriba per a la nit de Nadal",
-          "reyes": "Imprès ja no arriba per a Reis"
+          "reyes": "No garantim que l'imprès arribi per Reis"
         }
       },
       "consentSheet": {
@@ -3187,7 +3187,7 @@
       "christmas": "per demanar-lo imprès i tenir-lo a casa la nit de Nadal. Últim dia: {date}.",
       "reyes": "per demanar-lo imprès i tenir-lo a casa abans de Reis. Últim dia: {date}."
     },
-    "digitalTitle": "El llibre imprès ja no arriba a temps",
+    "digitalTitle": "Ja no garantim que l'imprès arribi a temps",
     "digitalDetail": "El conte en PDF, sí: t'arriba per correu després del pagament, normalment en menys d'una hora, a punt per imprimir a casa o llegir junts a la tauleta.",
     "ctaDigital": "Regalar el conte en PDF",
     "formatsHeading": "Dates límit per format",
@@ -3357,7 +3357,7 @@
       "bookHeading": "I si aquest any els Reis li porten el seu propi conte?",
       "bookText": "Un llibre de {size} × {size} cm amb el seu nom a la portada, el seu retrat a l'aquarel·la a cada escena i l'aventura que tries tu. Abans de pagar veus la portada i les primeres escenes pintades.",
       "bookDeadline": "Perquè el llibre imprès arribi abans de Reis, demana'l abans del {date}.",
-      "bookLate": "El llibre imprès ja no arriba a temps per Reis, però el conte en PDF està a punt en menys d'una hora.",
+      "bookLate": "Ja no garantim que el llibre imprès arribi per Reis, però el conte en PDF està a punt en menys d'una hora.",
       "bookPdfLabel": "Conte en PDF",
       "deadlineLink": "Veure totes les dates límit",
       "relatedHeading": "Més per a la nit de Reis",

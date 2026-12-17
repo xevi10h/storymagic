@@ -906,7 +906,7 @@
     "deliveryA": "We print it on demand in Europe as soon as you order, and it arrives in {minDays}-{maxDays} business days, shipping included. We ship to mainland Spain and the Balearic Islands (not yet to the Canary Islands, Ceuta or Melilla).",
     "deliverySeason": "To have it at home for Christmas Eve, order by {christmasDate}; for Three Kings' Day, by {reyesDate}.",
     "deliverySeasonReyes": "To have it at home before Three Kings' Day, order by {reyesDate}.",
-    "deliverySeasonPdf": "The printed book no longer arrives in time for Three Kings' Day, but the PDF story does: it reaches your inbox after payment, usually in under an hour.",
+    "deliverySeasonPdf": "We can no longer guarantee the printed book arrives in time for Three Kings' Day, but the PDF story does: it reaches your inbox after payment, usually in under an hour.",
     "deliveryDatesLink": "See all order deadlines",
     "priceQ": "How much is it and what's included?",
     "priceA": "Softcover, {softcover}. Hardcover, {hardcover}. PDF only, {pdf}. All prices include VAT. The printed book includes shipping and the PDF of the full story.",
@@ -1530,7 +1530,7 @@
         },
         "late": {
           "christmas": "The printed book won't arrive for Christmas Eve",
-          "reyes": "The printed book won't arrive for Three Kings' Day"
+          "reyes": "We can't guarantee the printed book arrives for Three Kings' Day"
         }
       },
       "consentSheet": {
@@ -3127,7 +3127,7 @@
       "christmas": "to order it printed and have it home by Christmas Eve. Last day: {date}.",
       "reyes": "to order it printed and have it home before Three Kings' Day. Last day: {date}."
     },
-    "digitalTitle": "The printed book won't arrive in time any more",
+    "digitalTitle": "We can no longer guarantee the printed book arrives in time",
     "digitalDetail": "The PDF will: it reaches your inbox after payment, usually in under an hour, ready to print at home or read together on a tablet.",
     "ctaDigital": "Give the PDF story",
     "formatsHeading": "Order deadlines by format",

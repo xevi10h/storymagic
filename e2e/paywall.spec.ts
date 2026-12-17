@@ -108,8 +108,8 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
         // Under the pay button: the on-time guarantee (2026-11-21, both cut-offs open on 12 Nov) and the ways to pay.
         await expect(page.getByTestId("guarantee")).toContainText(
           locale === "es"
-            ? /Llega a tiempo o te devolvemos el dinero[\s\S]*7 de diciembre[\s\S]*Nochebuena[\s\S]*22 de diciembre[\s\S]*Reyes/
-            : /Arriba a temps o et tornem els diners[\s\S]*7 de desembre[\s\S]*nit de Nadal[\s\S]*22 de desembre[\s\S]*Reis/,
+            ? /Llega a tiempo o te devolvemos el dinero[\s\S]*7 de diciembre[\s\S]*Nochebuena[\s\S]*16 de diciembre[\s\S]*Reyes/
+            : /Arriba a temps o et tornem els diners[\s\S]*7 de desembre[\s\S]*nit de Nadal[\s\S]*16 de desembre[\s\S]*Reis/,
         );
         await expect(page.getByTestId("pay-methods")).toContainText(/Bizum[\s\S]*Apple Pay[\s\S]*Google Pay/);
         // Second decider: both WhatsApp buttons carry the message and the share link.
@@ -366,14 +366,15 @@ test("guarantee follows the open cut-offs and the format", async ({ page }) => {
   await page.goto(`/es/create/${STORY_ID}/preview?now=2026-12-15`);
   await section(page).waitFor();
   const box = page.getByTestId("guarantee");
-  await expect(box).toContainText(/Pide el libro impreso hasta el 22 de diciembre y llega para Reyes/);
+  // 2026: the Reyes promise ended with the orders of 16 Dec (CUTOFF_OVERRIDES), Gelato estimated up to 7 Jan after it.
+  await expect(box).toContainText(/Pide el libro impreso hasta el 16 de diciembre y llega para Reyes/);
   await expect(box).not.toContainText("Nochebuena");
   await format(page, "digital_pdf").click();
   await expect(box).toHaveCount(0);
   await page.locator("summary", { hasText: "¿Y si llega tarde o con algún problema?" }).click();
-  await expect(page.getByText(/30 días siguientes a recibirlo[\s\S]*hasta el 22 de diciembre/)).toBeVisible();
+  await expect(page.getByText(/30 días siguientes a recibirlo[\s\S]*hasta el 16 de diciembre/)).toBeVisible();
 
-  await page.goto(`/es/create/${STORY_ID}/preview?now=2026-12-23`);
+  await page.goto(`/es/create/${STORY_ID}/preview?now=2026-12-17`);
   await section(page).waitFor();
   await expect(page.getByTestId("guarantee")).toHaveCount(0);
   await expect(page.getByTestId("reprint-guarantee")).toBeVisible();
@@ -382,11 +383,11 @@ test("guarantee follows the open cut-offs and the format", async ({ page }) => {
 test("hero and ad landing: one guarantee line near the price while a cut-off is open", async ({ page }) => {
   await page.goto("/es?now=2026-11-20");
   await expect(page.getByTestId("guarantee-line").first()).toHaveText(/Llega para Nochebuena o te devolvemos el dinero · pide hasta el 7 de diciembre/);
-  await page.goto("/ca?now=2026-12-20");
-  await expect(page.getByTestId("guarantee-line").first()).toHaveText(/Arriba per a Reis o et tornem els diners · demana'l fins al 22 de desembre/);
+  await page.goto("/ca?now=2026-12-15");
+  await expect(page.getByTestId("guarantee-line").first()).toHaveText(/Arriba per a Reis o et tornem els diners · demana'l fins al 16 de desembre/);
   await page.goto("/es/l/soy-yo?now=2026-11-20");
   await expect(page.getByTestId("guarantee-line")).toHaveText(/Llega para Nochebuena o te devolvemos el dinero/);
-  await page.goto("/es?now=2026-12-23");
+  await page.goto("/es?now=2026-12-17");
   await expect(page.locator("h1").first()).toBeVisible();
   await expect(page.getByTestId("guarantee-line")).toHaveCount(0);
 });

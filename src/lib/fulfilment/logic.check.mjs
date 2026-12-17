@@ -67,8 +67,10 @@ assert.deepEqual(pickTracking([{ fulfillments: [{ trackingCode: "PK2", trackingU
 // ── Shipping area + Reyes cut-off ────────────────────────────────────────────
 for (const pc of ["35001", "38 001", "51001", "52006"]) assert.equal(isExcludedSpanishPostcode(pc), true, pc);
 for (const pc of ["08036", "07001", "28001", "3500", "", null]) assert.equal(isExcludedSpanishPostcode(pc), false, String(pc));
-assert.equal(lastOrderDate("2027-01-05", "hardcover", "peninsula"), "2026-12-22");
-assert.equal(lastOrderDate("2027-01-05", "softcover", "baleares", 0), "2026-12-28");
+assert.equal(lastOrderDate("2027-01-05", "hardcover", "peninsula"), "2026-12-16", "2026 override: Reyes promise closed early");
+assert.equal(lastOrderDate("2027-01-05", "hardcover", "peninsula", undefined, true), "2026-12-22", "formula");
+assert.equal(lastOrderDate("2027-01-05", "softcover", "baleares", 0, true), "2026-12-28");
+assert.equal(lastOrderDate("2028-01-05", "hardcover", "peninsula"), "2027-12-22", "overrides are per season");
 console.log("gelato status/tracking/shipping ✓");
 
 // ── Backoff ──────────────────────────────────────────────────────────────────

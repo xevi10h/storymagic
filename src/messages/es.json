@@ -948,7 +948,7 @@
     "deliveryA": "Lo imprimimos bajo demanda en Europa en cuanto haces el pedido y llega en {minDays}-{maxDays} días laborables, con el envío incluido. Enviamos a España peninsular y Baleares (de momento no a Canarias, Ceuta ni Melilla).",
     "deliverySeason": "Para tenerlo en casa en Nochebuena, pídelo hasta el {christmasDate}; para Reyes, hasta el {reyesDate}.",
     "deliverySeasonReyes": "Para tenerlo en casa antes de Reyes, pídelo hasta el {reyesDate}.",
-    "deliverySeasonPdf": "El libro impreso ya no llega a tiempo para Reyes, pero el cuento en PDF sí: te llega por correo tras el pago, normalmente en menos de una hora.",
+    "deliverySeasonPdf": "Ya no podemos garantizar que el libro impreso llegue a tiempo para Reyes, pero el cuento en PDF sí: te llega por correo tras el pago, normalmente en menos de una hora.",
     "deliveryDatesLink": "Ver todas las fechas límite",
     "priceQ": "¿Cuánto cuesta y qué incluye?",
     "priceA": "Tapa blanda, {softcover}. Tapa dura, {hardcover}. Solo el PDF, {pdf}. Todos los precios llevan el IVA incluido. El libro impreso incluye el envío y el PDF del cuento completo.",
@@ -1572,7 +1572,7 @@
         },
         "late": {
           "christmas": "Impreso ya no llega para Nochebuena",
-          "reyes": "Impreso ya no llega para Reyes"
+          "reyes": "No garantizamos que el impreso llegue para Reyes"
         }
       },
       "consentSheet": {
@@ -3169,7 +3169,7 @@
       "christmas": "para pedirlo impreso y tenerlo en casa en Nochebuena. Último día: {date}.",
       "reyes": "para pedirlo impreso y tenerlo en casa antes de Reyes. Último día: {date}."
     },
-    "digitalTitle": "El libro impreso ya no llega a tiempo",
+    "digitalTitle": "Ya no garantizamos que el impreso llegue a tiempo",
     "digitalDetail": "El cuento en PDF, sí: te llega por correo tras el pago, normalmente en menos de una hora, listo para imprimir en casa o leer juntos en la tableta.",
     "ctaDigital": "Regalar el cuento en PDF",
     "formatsHeading": "Fechas límite por formato",
@@ -3339,7 +3339,7 @@
       "bookHeading": "¿Y si este año los Reyes le traen su propio cuento?",
       "bookText": "Un libro de {size} × {size} cm con su nombre en la portada, su retrato a acuarela en cada escena y la aventura que eliges tú. Antes de pagar ves la portada y las primeras escenas pintadas.",
       "bookDeadline": "Para que el libro impreso llegue antes de Reyes, pídelo antes del {date}.",
-      "bookLate": "El libro impreso ya no llega a tiempo para Reyes, pero el cuento en PDF está listo en menos de una hora.",
+      "bookLate": "Ya no garantizamos que el libro impreso llegue para Reyes, pero el cuento en PDF está listo en menos de una hora.",
       "bookPdfLabel": "Cuento en PDF",
       "deadlineLink": "Ver todas las fechas límite",
       "relatedHeading": "Más para la noche de Reyes",

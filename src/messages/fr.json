@@ -908,7 +908,7 @@
     "deliveryA": "Nous l'imprimons à la demande en Europe dès votre commande et il arrive en {minDays} à {maxDays} jours ouvrés, livraison incluse. Nous livrons en Espagne péninsulaire et aux Baléares (pas encore aux Canaries, à Ceuta ni à Melilla).",
     "deliverySeason": "Pour l'avoir à la maison le soir de Noël, commandez avant le {christmasDate} ; pour l'Épiphanie (Rois mages), avant le {reyesDate}.",
     "deliverySeasonReyes": "Pour l'avoir à la maison avant l'Épiphanie (Rois mages), commandez avant le {reyesDate}.",
-    "deliverySeasonPdf": "Le livre imprimé n'arrivera plus à temps pour les Rois mages, mais le conte en PDF, si : il arrive par e-mail après le paiement, généralement en moins d'une heure.",
+    "deliverySeasonPdf": "Nous ne pouvons plus garantir que le livre imprimé arrive à temps pour les Rois mages, mais le conte en PDF, si : il arrive par e-mail après le paiement, généralement en moins d'une heure.",
     "deliveryDatesLink": "Voir toutes les dates limites",
     "priceQ": "Combien ça coûte et qu'est-ce qui est inclus ?",
     "priceA": "Couverture souple, {softcover}. Couverture rigide, {hardcover}. PDF seul, {pdf}. Tous les prix sont TVA incluse. Le livre imprimé inclut la livraison et le PDF de l'histoire complète.",
@@ -1532,7 +1532,7 @@
         },
         "late": {
           "christmas": "Le livre imprimé n'arrivera plus pour le réveillon",
-          "reyes": "Le livre imprimé n'arrivera plus pour les Rois mages"
+          "reyes": "Nous ne garantissons pas que le livre imprimé arrive pour les Rois mages"
         }
       },
       "consentSheet": {
@@ -3129,7 +3129,7 @@
       "christmas": "pour le commander imprimé et le recevoir avant le réveillon. Dernier jour : {date}.",
       "reyes": "pour le commander imprimé et le recevoir avant les Rois mages. Dernier jour : {date}."
     },
-    "digitalTitle": "Le livre imprimé n'arrivera plus à temps",
+    "digitalTitle": "Nous ne garantissons plus que le livre imprimé arrive à temps",
     "digitalDetail": "Le PDF, si : il arrive par e-mail après le paiement, généralement en moins d'une heure, prêt à imprimer ou à lire ensemble sur une tablette.",
     "ctaDigital": "Offrir le conte en PDF",
     "formatsHeading": "Dates limites par format",

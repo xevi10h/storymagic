@@ -126,7 +126,7 @@ const CONTENT: Record<Locale, ReminderStrings> = {
     occasion: { christmas: "Nochebuena", reyes: "Reyes" },
     deadlinePrinted: (p) =>
       `Si es un regalo para ${p.occasion}, pide el libro impreso antes del <strong>${p.date}</strong> para que llegue a tiempo (península y Baleares). El PDF llega por correo tras el pago.`,
-    deadlinePdf: (p) => `El libro impreso ya no llega a tiempo para ${p.occasion}, pero el PDF sí: te llega por correo tras el pago.`,
+    deadlinePdf: (p) => `Ya no garantizamos que el libro impreso llegue a tiempo para ${p.occasion}, pero el PDF sí: te llega por correo tras el pago.`,
     cta: "Ver su cuento",
     coverAlt: (p) => `Portada del cuento ${p.deName}`,
     signoff: "Un abrazo,\nEl equipo de Meapica",
@@ -173,7 +173,7 @@ const CONTENT: Record<Locale, ReminderStrings> = {
     occasion: { christmas: "la nit de Nadal", reyes: "Reis" },
     deadlinePrinted: (p) =>
       `Si és un regal per a ${p.occasion}, demana el llibre imprès abans del <strong>${p.date}</strong> perquè arribi a temps (península i Balears). El PDF arriba per correu després del pagament.`,
-    deadlinePdf: (p) => `El llibre imprès ja no arriba a temps per a ${p.occasion}, però el PDF sí: t'arriba per correu després del pagament.`,
+    deadlinePdf: (p) => `Ja no garantim que el llibre imprès arribi a temps per a ${p.occasion}, però el PDF sí: t'arriba per correu després del pagament.`,
     cta: "Veure el seu conte",
     coverAlt: (p) => `Portada del conte ${p.deName}`,
     signoff: "Una abraçada,\nL'equip de Meapica",
@@ -220,7 +220,7 @@ const CONTENT: Record<Locale, ReminderStrings> = {
     occasion: { christmas: "Christmas Eve", reyes: "Three Kings' Day" },
     deadlinePrinted: (p) =>
       `If it's a gift for ${p.occasion}, order the printed book by <strong>${p.date}</strong> so it arrives in time (mainland Spain and the Balearic Islands). The PDF reaches your inbox after payment.`,
-    deadlinePdf: (p) => `The printed book won't arrive in time for ${p.occasion} any more, but the PDF will: it reaches your inbox after payment.`,
+    deadlinePdf: (p) => `We can no longer guarantee the printed book arrives in time for ${p.occasion}, but the PDF will: it reaches your inbox after payment.`,
     cta: "See the story",
     coverAlt: (p) => `Cover of ${p.name}'s story`,
     signoff: "Warmly,\nThe Meapica team",
@@ -267,7 +267,7 @@ const CONTENT: Record<Locale, ReminderStrings> = {
     occasion: { christmas: "le réveillon de Noël", reyes: "les Rois mages" },
     deadlinePrinted: (p) =>
       `Si c'est un cadeau pour ${p.occasion}, commandez le livre imprimé avant le <strong>${p.date}</strong> pour qu'il arrive à temps (Espagne péninsulaire et Baléares). Le PDF arrive par e-mail après le paiement.`,
-    deadlinePdf: (p) => `Le livre imprimé n'arrivera plus à temps pour ${p.occasion}, mais le PDF si : il arrive par e-mail après le paiement.`,
+    deadlinePdf: (p) => `Nous ne garantissons plus que le livre imprimé arrive à temps pour ${p.occasion}, mais le PDF si : il arrive par e-mail après le paiement.`,
     cta: "Voir l'histoire",
     coverAlt: (p) => `Couverture de l'histoire ${p.deName}`,
     signoff: "Bien à vous,\nL'équipe Meapica",

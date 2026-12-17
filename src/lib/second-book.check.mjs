@@ -9,9 +9,11 @@ import { earliestPrintedCutoff } from "./shipping.ts";
 const softcover = Number(readFileSync(new URL("./pricing.ts", import.meta.url), "utf8").match(/softcover: \{ lookupKey: "meapica_softcover", amount: (\d+)/)[1]);
 assert.equal(softcover - SECOND_BOOK_DISCOUNT_CENTS, SECOND_BOOK_PRICE_CENTS);
 
-const cutoff = earliestPrintedCutoff("2026-11-27", "reyes");
+// The pack runs on the formula cut-off: the 2026 override closing the Reyes promise on 17 Dec does not shorten it.
+const cutoff = earliestPrintedCutoff("2026-11-27", "reyes", { formula: true });
 assert.equal(cutoff, "2026-12-22");
-assert.equal(earliestPrintedCutoff("2026-12-30", "reyes"), cutoff, "same season until 5 Jan");
+assert.equal(earliestPrintedCutoff("2026-11-27", "reyes"), "2026-12-16", "arrival promise closed early (CUTOFF_OVERRIDES)");
+assert.equal(earliestPrintedCutoff("2026-12-30", "reyes", { formula: true }), cutoff, "same season until 5 Jan");
 assert.equal(secondBookIssuing("2026-10-25", cutoff), false, "before the start");
 assert.equal(secondBookIssuing("2026-10-26", cutoff), true);
 assert.equal(secondBookIssuing("2026-12-22", cutoff), true, "cut-off day included");

@@ -22,7 +22,8 @@ const PRINTED = new Set(["softcover", "hardcover"]);
 
 /**
  * Is a code issued for books paid on `today` (YYYY-MM-DD, Spain)? From SECOND_BOOK_FROM to the
- * printed Reyes cut-off of that season (`reyesCutoff` = earliestPrintedCutoff(today, "reyes")).
+ * printed Reyes cut-off of that season by formula (`reyesCutoff` = earliestPrintedCutoff(today, "reyes", { formula: true })):
+ * an owner override that closes the arrival promise early (src/lib/shipping.ts) does not shorten the pack.
  */
 export function secondBookIssuing(today: string, reyesCutoff: string): boolean {
   return today >= SECOND_BOOK_FROM && today <= reyesCutoff;
