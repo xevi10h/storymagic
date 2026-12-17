@@ -17,13 +17,16 @@
 /** Spain calendar days, both included (Europe/Madrid). Start = deploy day. */
 // Extended as the Christmas offer (owner 2026-11-30): same 20 %, renamed in the UI from 30-11, until the
 // last printed order for Reyes (22-12). One continuous campaign, so the Omnibus reference stays the list price.
+// Ended early (owner 2026-12-17): after 30 days at −20 % the lowest price of the last 30 days is the sale
+// price itself, so a reduction against the list price can no longer be advertised (Omnibus art. 6a, CJEU
+// C-330/23 Aldi Süd). The offer ends with 16 Dec; list prices again from 17 Dec.
 // ponytail: identifiers keep the Black Friday name; rename when the next campaign needs its own rules.
-export const BLACK_FRIDAY = { from: "2026-11-13", to: "2026-12-22" } as const;
+export const BLACK_FRIDAY = { from: "2026-11-13", to: "2026-12-16" } as const;
 export const BLACK_FRIDAY_PERCENT_OFF = 20;
 
 /** First and last instant of the window. November and December are CET (UTC+1): 00:00 Madrid = 23:00Z the day before. */
 export const BLACK_FRIDAY_STARTS_AT = new Date("2026-11-12T23:00:00Z");
-export const BLACK_FRIDAY_ENDS_AT = new Date("2026-12-22T22:59:59Z");
+export const BLACK_FRIDAY_ENDS_AT = new Date("2026-12-16T22:59:59Z");
 
 /** Stripe objects (scripts/stripe-setup-black-friday.mts): 20 %, applies_to = the 3 book format Products. */
 export const BLACK_FRIDAY_COUPON_ID = "meapica_christmas_2026";

@@ -438,6 +438,10 @@ este cuento en 3 días…" with a link to the privacy policy. The account email 
 - Known gap: refunding the earning order does not revoke its code.
 
 ## Christmas offer 2026: the Black Friday −20 % continues until 22-12 (owner 2026-11-30)
+- **Ended early on 2026-12-17 (owner):** `BLACK_FRIDAY.to` = 16-12. After 30 days at −20 % the lowest price of the
+  previous 30 days is the sale price, so a reduction against 34,90 / 49,90 € can no longer be announced (Omnibus
+  art. 6a, CJEU C-330/23 Aldi Süd; a constant −20 % is not a progressive reduction). List prices from 17-12.
+  The Stripe coupon and `NAVIDAD` code keep redeem_by 22-12 (a code typed by hand at Stripe is not an advertised reduction).
 
 - Same rules, same code path (`src/lib/black-friday.ts`): window extended to 2026-11-13 → 2026-12-22 (last printed order
   for Reyes), one continuous campaign so the Omnibus reference stays the list price. Gift vouchers keep the 20 %.
