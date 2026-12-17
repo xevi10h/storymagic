@@ -123,7 +123,7 @@ const GA4_EVENT: Record<string, string> = {
 /** Our events that are Meta standard events (fbq "track"); anything else goes through "trackCustom". */
 const META_STANDARD = new Set(["ViewContent", "AddToCart", "Lead", "InitiateCheckout", "Purchase"]);
 /** Funnel-only events (Vercel Web Analytics + PostHog): never sent to the ad pixels. */
-const NOT_FOR_ADS = new Set(["landing_view", "cta_click", "create_step", "photo_uploaded"]);
+const NOT_FOR_ADS = new Set(["landing_view", "cta_click", "create_step", "photo_uploaded", "preview_end", "preview_end_action"]);
 
 /**
  * Meta-style params → GA4's ecommerce shape (developers.google.com/analytics/devguides/collection/ga4/reference/events):

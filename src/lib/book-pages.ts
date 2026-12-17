@@ -157,26 +157,44 @@ export function buildBookPages(story: BookPageSource, _synopsisFallback: string,
   return pages;
 }
 
-/**
- * The preview-stage slice of a book: cover, endpaper, title page and every scene page in
- * print order (the text of the whole story), ending on the last scene; the closing pages
- * (final, hero card, map, colophon, back) are left to the printed book. Every scene page
- * outside the free scenes is locked by POSITION, whatever its illustration's state, so a
- * paid story read through a share link still shows only the free art.
- */
-export function toPreviewPages(pages: BookPage[]): BookPage[] {
+/** Scene numbers in print order, each once. */
+function sceneOrder(pages: BookPage[]): { sceneNumber: number }[] {
   const order: { sceneNumber: number }[] = [];
   for (const p of pages) {
     if (p.type === "scene" && !order.some((s) => s.sceneNumber === p.scene.sceneNumber)) order.push({ sceneNumber: p.scene.sceneNumber });
   }
-  const free = freeSceneNumbers(order);
+  return order;
+}
+
+/**
+ * The preview-stage slice of a book: cover, endpaper, title page and the free scenes in print
+ * order, ending on the last free scene (owner decision 2026-12-17: the preview ends on the
+ * painted art, not on nine "por pintar" spreads; withTeaserEnd lists the chapters still to
+ * paint). The closing pages (final, hero card, map, colophon, back) are left to the printed
+ * book. Free scenes are chosen by POSITION, whatever the illustrations' state, and any scene
+ * page outside them stays locked, so a paid story read through a share link shows only the
+ * free art.
+ */
+export function toPreviewPages(pages: BookPage[]): BookPage[] {
+  const free = freeSceneNumbers(sceneOrder(pages));
   let end = -1;
   pages.forEach((p, i) => {
-    if (p.type === "scene") end = i;
+    if (p.type === "scene" && free.has(p.scene.sceneNumber)) end = i;
   });
-  // No scene at all (malformed story): the header pages only.
+  // No free scene (malformed story): the header pages only.
   const slice = end >= 0 ? pages.slice(0, end + 1) : pages.slice(0, PAGES_BEFORE_INTERIOR + 1);
   return slice.map((page) =>
     page.type === "scene" && !free.has(page.scene.sceneNumber) ? { ...page, locked: true, imageUrl: null } : page,
   );
+}
+
+/** The chapters whose art is painted after ordering (every scene outside the free ones), in book order. */
+export function chaptersToPaint(pages: BookPage[]): { sceneNumber: number; title: string }[] {
+  const free = freeSceneNumbers(sceneOrder(pages));
+  const chapters: { sceneNumber: number; title: string }[] = [];
+  for (const p of pages) {
+    if (p.type !== "scene" || free.has(p.scene.sceneNumber) || chapters.some((c) => c.sceneNumber === p.scene.sceneNumber)) continue;
+    chapters.push({ sceneNumber: p.scene.sceneNumber, title: p.scene.title });
+  }
+  return chapters;
 }

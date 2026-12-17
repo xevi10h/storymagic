@@ -271,8 +271,11 @@ From the funnel of 20 Oct – 16 Nov (phones: 66 previews → 3 checkouts → 0 
 
 Why: the funnel of 20 Oct – 16 Nov showed 154 of 162 people leave on the preview / order screen and no tool says why.
 `PreviewFeedback` (`src/components/create/PreviewFeedback.tsx`) asks one optional question, "¿Qué te frena para pedirlo?",
-after `PREVIEW_FEEDBACK_DELAY_S` (45) visible seconds on a purchasable preview without a pay click. One tap on a chip:
-`price` · `likeness` ("No se parece a {name}") · `story` · `later` · `browsing`; then "¡Gracias!" and it closes. Once per
+on a purchasable preview without a pay click, `PREVIEW_FEEDBACK_DELAY_S` (8) visible seconds after the parent reaches the
+last spread of the book, or after the pointer leaves the window through the top on desktop (exit intent). Since
+2026-12-17 (owner decision): never while they are still reading; the old 45 s timer covered the book on phones. One tap on a
+chip: `price` · `likeness` ("No se parece a {name}") · `story` · `later` · `browsing`; then "¡Gracias!" and it closes
+(`likeness` opens the look sheet at once instead). Once per
 story and device (localStorage `meapica_feedback_<storyId>`), paused while the reveal, an edit sheet, the consent sheet or a
 checkout is on screen, cancelled by any pay click, dismissible. Phones: a card above the sticky buy bar (never over a buy
 button); desktop: bottom-left. Stored by `POST /api/stories/{id}/feedback` (owner only) in `preview_feedback` (one row per

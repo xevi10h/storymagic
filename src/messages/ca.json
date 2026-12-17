@@ -1186,7 +1186,7 @@
       "statusCoverReady": "Portada a punt. Ara, les primeres pàgines…",
       "statusScenes": "Portada a punt · {done} de {total} il·lustracions",
       "statusScenesNoCover": "{done} de {total} il·lustracions · la portada, de camí",
-      "statusReady": "Ja pots llegir tota la història, amb la portada i {shown} de les seves {total} escenes pintades.",
+      "statusReady": "Ja pots llegir el principi de la seva història, amb la portada i {shown} de les seves {total} escenes pintades.",
       "paintingCover": "Pintant la portada",
       "progressLabel": "Progrés de la vista prèvia",
       "scenesLabel": "Il·lustracions de la vista prèvia",
@@ -1208,7 +1208,7 @@
       "moreScenesShort": "al llibre",
       "moreScenesLabel": "{n} escenes més al llibre complet",
       "introLead": "Són les primeres il·lustracions.",
-      "introNote": "La història completa ja està escrita i la pots llegir sencera. El llibre imprès porta {total} escenes pintades, la fitxa d'heroi i el mapa del seu món, tot en alta qualitat per imprimir.",
+      "introNote": "La història completa ja està escrita. El llibre imprès porta {total} escenes pintades, la fitxa d'heroi i el mapa del seu món, tot en alta qualitat per imprimir.",
       "readyTitleFull": "El llibre {deName} ja és a punt!",
       "statusReadyFull": "Ja el pots obrir."
     },
@@ -1277,7 +1277,7 @@
       "rotateHint": "Gira el mòbil per veure la doble pàgina",
       "zoomPage": "Ampliar",
       "templateUnavailable": "Aquesta edició de temporada ja no es pot demanar i no s'ha fet cap càrrec. Pots crear un conte nou en qualsevol dels altres mons.",
-      "previewIntro": "Ja pots llegir tota la història. {shown} de {total} escenes estan pintades; les altres les pintem quan demanes el llibre.",
+      "previewIntro": "Llegeix el principi de la seva història. {shown} de {total} escenes ja estan pintades; les altres les pintem quan demanes el llibre.",
       "feedback": {
         "title": "Què et frena per demanar-lo?",
         "hint": "Un toc i ja està. Ens ajuda a millorar.",
@@ -1502,6 +1502,8 @@
       "hardcoverGap": "Només {diff} més que la tova",
       "freeShipping": "Enviament gratuït",
       "pdfIncluded": "PDF inclòs",
+      "endAdjustLook": "No s'assembla a {name}? Ajusta-ho",
+      "endSaveEmail": "Desa'l: te l'enviem per correu",
       "pdfInstant": "Només digital, sense llibre imprès",
       "pdfOnly": "Només el PDF? {price} IVA inclòs",
       "extraCopy": "Un altre exemplar per als avis",
@@ -1545,7 +1547,7 @@
         },
         "changes": {
           "q": "Puc canviar alguna cosa?",
-          "a": "Sí, abans de demanar-lo: el títol, la dedicatòria i el seu aspecte. Aquí pots llegir tota la història; les 9 il·lustracions que falten les pintem quan el demanes, amb el mateix estil i el mateix personatge."
+          "a": "Sí, abans de demanar-lo: el títol, la dedicatòria i el seu aspecte. Aquí veus el principi de la història; les 9 escenes que falten les pintem quan el demanes, amb el mateix estil i el mateix personatge."
         },
         "returns": {
           "q": "I si arriba tard o amb algun problema?",
@@ -3260,7 +3262,7 @@
     "view": {
       "metaTitle": "El llibre {deName} · Vista prèvia",
       "badge": "Vista prèvia compartida",
-      "intro": "Un tast del conte personalitzat {deName}: tota la història i les primeres il·lustracions.",
+      "intro": "Un tast del conte personalitzat {deName}: el principi de la història i les primeres il·lustracions.",
       "restTitle": "Les il·lustracions que falten es pinten per al llibre",
       "restBody": "Algú que estima molt {name} està preparant aquest llibre. En vols un així per a un altre nen o nena? Amb el seu nom, el seu aspecte i la seva aventura, a punt en uns minuts.",
       "createCta": "Crea el teu",

@@ -96,7 +96,7 @@ Format: **Primary text** (first line = hook, ≤ 125 chars) / **Headline** (≤ 
   A watercolor picture book starring your child: their name, their face, their adventure. Printed in hardcover or softcover, at your door in 7–10 working days.
   From €34.90 VAT included · Free shipping in mainland Spain and the Balearics.
 - Headline: Their name, on the cover
-- Description: See the whole book before you pay
+- Description: See their book before you pay
 - CTA: `SHOP_NOW`
 
 ### A2 · Lo ves antes de pagar

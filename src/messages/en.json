@@ -1126,7 +1126,7 @@
       "statusCoverReady": "Cover done. Now the first pages…",
       "statusScenes": "Cover done · {done} of {total} illustrations",
       "statusScenesNoCover": "{done} of {total} illustrations · the cover is on its way",
-      "statusReady": "You can read the whole story now, with the cover and {shown} of its {total} scenes painted.",
+      "statusReady": "You can read the start of the story now, with the cover and {shown} of its {total} scenes painted.",
       "paintingCover": "Painting the cover",
       "progressLabel": "Preview progress",
       "scenesLabel": "Preview illustrations",
@@ -1148,7 +1148,7 @@
       "moreScenesShort": "in the book",
       "moreScenesLabel": "{n} more scenes in the full book",
       "introLead": "These are the first illustrations.",
-      "introNote": "The whole story is already written and you can read all of it. The printed book has {total} painted scenes, the hero card and a map of their world, all in high quality for print.",
+      "introNote": "The whole story is already written. The printed book has {total} painted scenes, the hero card and a map of their world, all in high quality for print.",
       "readyTitleFull": "{name}'s book is ready!",
       "statusReadyFull": "You can open it now."
     },
@@ -1217,7 +1217,7 @@
       "rotateHint": "Turn your phone sideways to see both pages",
       "zoomPage": "Enlarge",
       "templateUnavailable": "This seasonal edition can no longer be ordered, and you have not been charged. You can create a new book in any of the other worlds.",
-      "previewIntro": "You can read the whole story now. {shown} of {total} scenes are painted; we paint the rest when you order the book.",
+      "previewIntro": "Read the start of the story. {shown} of {total} scenes are painted; we paint the rest when you order the book.",
       "feedback": {
         "title": "What's holding you back?",
         "hint": "One tap. It helps us improve.",
@@ -1442,6 +1442,8 @@
       "hardcoverGap": "Only {diff} more than the softcover",
       "freeShipping": "Free shipping",
       "pdfIncluded": "PDF included",
+      "endAdjustLook": "Doesn't look like {name}? Adjust it",
+      "endSaveEmail": "Save it: we'll email it to you",
       "pdfInstant": "Digital only, no printed book",
       "pdfOnly": "Just the PDF? {price} incl. VAT",
       "extraCopy": "Another copy for the grandparents",
@@ -1485,7 +1487,7 @@
         },
         "changes": {
           "q": "Can I change anything?",
-          "a": "Yes, before ordering: the title, the dedication and the look. You can read the whole story here; we paint the 9 remaining illustrations when you order, in the same style and with the same character."
+          "a": "Yes, before ordering: the title, the dedication and the look. Here you see the start of the story; we paint the 9 remaining scenes when you order, in the same style and with the same character."
         },
         "returns": {
           "q": "What if it's late or something is wrong with it?",
@@ -3200,7 +3202,7 @@
     "view": {
       "metaTitle": "{name}'s book · Preview",
       "badge": "Shared preview",
-      "intro": "A sneak peek at {name}'s personalised story: the whole story and its first illustrations.",
+      "intro": "A sneak peek at {name}'s personalised story: the start of the story and its first illustrations.",
       "restTitle": "The remaining illustrations are painted for the book",
       "restBody": "Someone who loves {name} very much is making this book. Would you like one like it for another child? With their name, their look and their own adventure, ready in a few minutes.",
       "createCta": "Create yours",

@@ -24,6 +24,8 @@ export type FunnelEvent =
   | "photo_uploaded"
   | "preview_requested"
   | "preview_shown"
+  | "preview_end"
+  | "preview_end_action"
   | "checkout_started"
   | "pay_click"
   | "pay_blocked_consent";
@@ -78,6 +80,9 @@ const FUNNEL: Record<string, { name: FunnelEvent; pick?: (p: Record<string, unkn
   photo_uploaded: { name: "photo_uploaded" },
   generation_start: { name: "preview_requested", pick: (p) => ["retry", p.retry] },
   preview_ready: { name: "preview_shown" },
+  // The parent reached the last spread of the preview (once per visit), and the buttons under it.
+  preview_end: { name: "preview_end" },
+  preview_end_action: { name: "preview_end_action", pick: (p) => ["action", p.action] },
   InitiateCheckout: {
     name: "checkout_started",
     pick: (p) => ["format", Array.isArray(p.content_ids) ? p.content_ids[0] : undefined],

@@ -5,14 +5,14 @@
 //  - the service role reads only whitelisted columns (never user_id/email/account data
 //    reach the client — user_id is only compared server-side to detect the owner);
 //  - whatever the story status (preview or paid), only the PREVIEW slice is built
-//    (toPreviewPages + withTeaserEnd: cover + dedication + the text of every scene, the art
-//    of the first 3 only, then the chapters still to paint), so no other illustration of a
+//    (toPreviewPages + withTeaserEnd: cover + dedication + the first 3 scenes, then the
+//    chapters still to paint), so no other illustration of a
 //    paid book is ever signed; scene image prompts are stripped;
 //  - images are signed for that story's folder only, with the 1-hour UI TTL.
 
 import type { BookPage } from "@/components/book-viewer/types";
 import type { GeneratedStory } from "@/lib/ai/story-generator";
-import { buildBookPages, toPreviewPages } from "@/lib/book-pages";
+import { buildBookPages, chaptersToPaint, toPreviewPages } from "@/lib/book-pages";
 import { planBook } from "@/lib/book/book-plan.server";
 import { withTeaserEnd } from "@/lib/preview-teaser";
 import { createFulfilmentClient } from "@/lib/fulfilment/db";
@@ -118,7 +118,7 @@ export async function loadSharedPreview(token: string): Promise<SharedPreviewRes
         pages.map((p) =>
           p.type === "cover" ? { ...p, imageUrl: sign(p.imageUrl) } : p.type === "scene" ? { ...p, imageUrl: sign(p.imageUrl) } : p,
         ),
-        { characterName: character.name },
+        { characterName: character.name, chapters: chaptersToPaint(allPages) },
       ),
     },
   };

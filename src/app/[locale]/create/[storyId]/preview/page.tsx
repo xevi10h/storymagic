@@ -26,10 +26,10 @@ import SendPreviewEmail from "@/components/create/SendPreviewEmail";
 import PreviewFeedback from "@/components/create/PreviewFeedback";
 import { clearStoredDraft, patchStoredDraft, readStoredDraft } from "@/lib/creation-flow";
 import BookViewerSwitch from "@/components/book-viewer/BookViewerSwitch";
-import { spreadIndexOf, spreadStart } from "@/components/book-viewer/spreads";
+import { spreadCount, spreadIndexOf, spreadStart } from "@/components/book-viewer/spreads";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import type { GeneratedStory } from "@/lib/ai/story-generator";
-import { PREVIEW_CLEAR_SCENES, buildBookPages, toPreviewPages } from "@/lib/book-pages";
+import { PREVIEW_CLEAR_SCENES, buildBookPages, chaptersToPaint, toPreviewPages } from "@/lib/book-pages";
 import SharePreviewButton from "@/components/share/SharePreviewButton";
 import ShareWhatsApp from "@/components/share/ShareWhatsApp";
 import { BrandLoader } from "@/components/ui/BrandLoader";
@@ -93,7 +93,7 @@ function useIsWide(): boolean {
   );
 }
 
-// In preview mode: every scene's text, the first N scenes illustrated (lib/book-pages toPreviewPages)
+// In preview mode: the first N scenes, then the chapters still to paint (lib/book-pages toPreviewPages)
 
 // ── Page Component ─────────────────────────────────────────────────────────
 
@@ -256,6 +256,7 @@ export default function PreviewPage() {
     isPreviewMode && story
       ? withTeaserEnd(visiblePages, {
           characterName: story.characters.name,
+          chapters: chaptersToPaint(pages),
           order: isOutdatedPreview
             ? undefined
             : {
@@ -268,6 +269,14 @@ export default function PreviewPage() {
         })
       : visiblePages;
   const totalPages = bookPages.length;
+  /** The last spread (chapters still to paint + the printed book) is on screen. */
+  const atBookEnd = totalPages > 1 && spreadIndexOf(currentPage, totalPages) >= spreadCount(totalPages) - 1;
+  const endTracked = useRef(false);
+  useEffect(() => {
+    if (!atBookEnd || !isPreviewMode || isOutdatedPreview || endTracked.current) return;
+    endTracked.current = true;
+    trackEvent("preview_end");
+  }, [atBookEnd, isPreviewMode, isOutdatedPreview]);
 
   // Keyboard navigation (not while a field or the format radios have focus)
   useEffect(() => {
@@ -632,8 +641,18 @@ export default function PreviewPage() {
   };
 
   const sendPreviewEmail = (
-    <SendPreviewEmail storyId={storyId} childName={childName} defaultEmail={needsAccount ? null : user?.email} />
+    <div id="send-preview-email" className="scroll-mt-[calc(var(--creation-header-h,56px)+12px)]">
+      <SendPreviewEmail storyId={storyId} childName={childName} defaultEmail={needsAccount ? null : user?.email} />
+    </div>
   );
+  // End of the book: "¿No se parece?" opens the look sheet; "Guárdalo" goes to the email box.
+  const saveByEmail = () => {
+    const box = document.getElementById("send-preview-email");
+    if (!box) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    box.querySelector<HTMLInputElement>("input[type=email]")?.focus({ preventScroll: true });
+  };
   // The illustrated preview scenes (what they have already seen; the mockup shows the cover),
   // first page of each picture.
   const insidePages: InsidePage[] = [];
@@ -730,6 +749,34 @@ export default function PreviewPage() {
                 />
               </ErrorBoundary>
             </div>
+            {showBuy && atBookEnd && (
+              <div data-testid="preview-end-actions" className="mx-auto mt-4 flex max-w-xl flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("preview_end_action", { action: "adjust_look" });
+                    setEditPanel("protagonist");
+                  }}
+                  data-testid="end-adjust-look"
+                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-create-neutral bg-white px-4 py-2.5 text-sm font-bold text-create-text-dark transition-colors hover:border-create-primary hover:text-brand-text"
+                >
+                  <span aria-hidden className="material-symbols-outlined text-lg" data-icon="face" />
+                  {tPurchase("endAdjustLook", { name: childName })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("preview_end_action", { action: "save_email" });
+                    saveByEmail();
+                  }}
+                  data-testid="end-save-email"
+                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-create-neutral bg-white px-4 py-2.5 text-sm font-bold text-create-text-dark transition-colors hover:border-create-primary hover:text-brand-text"
+                >
+                  <span aria-hidden className="material-symbols-outlined text-lg" data-icon="mail" />
+                  {tPurchase("endSaveEmail")}
+                </button>
+              </div>
+            )}
             {isPreviewMode && (
               <p className="mt-3 text-center text-xs text-create-text-sub">
                 {tPurchase.rich("editLinks", {
@@ -947,6 +994,8 @@ export default function PreviewPage() {
           name={childName}
           paused={showReveal || editPanel !== null || consentPrompt !== null || checkingOut}
           suppressed={payClicked}
+          atEnd={atBookEnd}
+          onLikeness={() => setEditPanel("protagonist")}
         />
       )}
 

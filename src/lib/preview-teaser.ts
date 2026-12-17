@@ -1,5 +1,5 @@
-// End of the free preview: after the last scene (the whole story is readable, only the
-// first scenes are illustrated) the book closes on "the illustrations still to paint"
+// End of the free preview: after the last free scene (since 2026-12-17 the preview stops
+// there; the later scenes are only listed by title) the book closes on "the illustrations still to paint"
 // (the chapters whose art is painted after ordering, over blurred art from the book)
 // and, facing it, the printed book with its price and a CTA.
 // Pure: client- and server-safe.
@@ -15,20 +15,18 @@ export interface TeaserOrder {
 }
 
 /**
- * Appends the two teaser pages to a preview slice (toPreviewPages). `order` omitted →
- * only the illustrations page (e.g. a read-only view).
- * 3 header pages + 24 scene pages + 2 teaser pages = 29: every two-page spread is full
+ * Appends the two teaser pages to a preview slice (toPreviewPages). `chapters` = the chapters
+ * still to paint (chaptersToPaint on the whole book: the slice itself ends on the free scenes).
+ * `order` omitted → only the illustrations page (e.g. a read-only view).
+ * 3 header pages + 6 free scene pages + 2 teaser pages = 11: every two-page spread is full
  * on desktop (cover alone, then complete pairs).
  */
-export function withTeaserEnd(previewPages: BookPage[], opts: { characterName: string; order?: TeaserOrder }): BookPage[] {
+export function withTeaserEnd(
+  previewPages: BookPage[],
+  opts: { characterName: string; chapters: { sceneNumber: number; title: string }[]; order?: TeaserOrder },
+): BookPage[] {
   const pages = [...previewPages];
-
-  // The chapters whose illustration is still to paint, once each, in book order.
-  const toPaint: { sceneNumber: number; title: string }[] = [];
-  for (const p of pages) {
-    if (p.type !== "scene" || !p.locked || toPaint.some((s) => s.sceneNumber === p.scene.sceneNumber)) continue;
-    toPaint.push({ sceneNumber: p.scene.sceneNumber, title: p.scene.title });
-  }
+  const toPaint = opts.chapters;
 
   if (toPaint.length > 0) {
     // Blurred backdrop: the last illustration the reader has seen.

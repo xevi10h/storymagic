@@ -15,8 +15,8 @@ const VIEWPORTS = {
 } as const;
 
 const COPY = {
-  es: { pdfOnly: /Solo el PDF/, accept: "Acepto y voy al pago", back: "Volver", outdated: /ya no se puede comprar/, recreate: /Crear de nuevo/, delivery: /Llega entre el/, teaser: /Faltan 9 ilustraciones/, readAll: /Ya puedes leer toda la historia/ },
-  ca: { pdfOnly: /Només el PDF/, accept: "Accepto i vaig al pagament", back: "Tornar", outdated: /ja no es pot comprar/, recreate: /Crear de nou/, delivery: /Arriba entre el/, teaser: /Falten 9 il·lustracions/, readAll: /Ja pots llegir tota la història/ },
+  es: { pdfOnly: /Solo el PDF/, accept: "Acepto y voy al pago", back: "Volver", outdated: /ya no se puede comprar/, recreate: /Crear de nuevo/, delivery: /Llega entre el/, teaser: /Faltan 9 ilustraciones/, readAll: /Lee el principio de su historia/ },
+  ca: { pdfOnly: /Només el PDF/, accept: "Accepto i vaig al pagament", back: "Tornar", outdated: /ja no es pot comprar/, recreate: /Crear de nou/, delivery: /Arriba entre el/, teaser: /Falten 9 il·lustracions/, readAll: /Llegeix el principi de la seva història/ },
 } as const;
 type Locale = keyof typeof COPY;
 
@@ -169,18 +169,18 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
         await expect(reveal).toHaveCount(0, { timeout: 8_000 });
       });
 
-      test(`preview shows every scene's text, then the art still to paint + printed book [${locale} ${vpName}]`, async ({ page }) => {
+      test(`preview ends on the free scenes, then the art still to paint + printed book [${locale} ${vpName}]`, async ({ page }) => {
         await mockApi(page, { withPlan: true });
         await page.goto(`/${locale}/create/${STORY_ID}/preview`);
         await section(page).waitFor();
         // Said up front, not only on the last page: this is the beginning of a longer book.
-        await expect(page.getByTestId("preview-intro")).toContainText(locale === "es" ? /Ya puedes leer toda la historia\. 3 de 12 escenas están pintadas/ : /Ja pots llegir tota la història\. 3 de 12 escenes estan pintades/);
+        await expect(page.getByTestId("preview-intro")).toContainText(locale === "es" ? /Lee el principio de su historia\. 3 de 12 escenas ya están pintadas/ : /Llegeix el principi de la seva història\. 3 de 12 escenes ja estan pintades/);
         await page.screenshot({ path: `${SHOTS}/${locale}-${vpName}-preview-top.png` });
         await expect(page.getByText(COPY[locale].teaser)).toHaveCount(1);
         await expect(page.getByText(COPY[locale].readAll)).toHaveCount(1);
-        // Locked scenes keep their text next to a "painted when you order" placeholder.
-        await expect(page.getByText("Texto de la escena 12.", { exact: true })).toHaveCount(1);
-        await expect(page.getByTestId("locked-art").first()).toBeAttached();
+        // Owner decision 2026-12-17: no "por pintar" pages; the locked scenes are only listed on the teaser.
+        await expect(page.getByText("Texto de la escena 12.", { exact: true })).toHaveCount(0);
+        await expect(page.getByTestId("locked-art")).toHaveCount(0);
         await expect(page.getByText(/Desbloquear cuento|Desbloquejar conte/)).toHaveCount(0);
         await expect(page.getByTestId("checkout-cta")).toHaveCount(1);
       });
@@ -401,10 +401,20 @@ test("server says preview_outdated → outdated notice", async ({ page }) => {
   await expect(page.getByText(COPY.es.outdated)).toBeVisible();
 });
 
-test.describe("¿Qué te frena? (one-tap question after 45 s on the preview)", () => {
+test.describe("¿Qué te frena? (one-tap question at the end of the book, never while reading)", () => {
   test.use(VIEWPORTS.mobile);
 
-  test("shows once, saves the answer, never covers the buy bar", async ({ page }) => {
+  /** Flip to the last spread (chapters still to paint + the printed book). */
+  async function toBookEnd(page: Page) {
+    const next = page.getByTestId("book-next");
+    for (let i = 0; i < 12 && (await next.isEnabled()); i++) {
+      await next.click();
+      await page.clock.runFor(900);
+    }
+    await expect(next).toBeDisabled();
+  }
+
+  test("not while reading; at the end it shows once, saves the answer, never covers the buy bar", async ({ page }) => {
     await mockApi(page, { withPlan: true });
     const answers: unknown[] = [];
     await page.route(`**/api/stories/${STORY_ID}/feedback`, (route) => {
@@ -415,8 +425,15 @@ test.describe("¿Qué te frena? (one-tap question after 45 s on the preview)", (
     await page.goto(`/es/create/${STORY_ID}/preview`);
     await section(page).waitFor();
     const box = page.getByTestId("preview-feedback");
+    // The old 45 s timer is gone: time alone never asks.
+    await page.clock.runFor(90_000);
     await expect(box).toHaveCount(0);
-    await page.clock.runFor(46_000);
+    await toBookEnd(page);
+    // The buttons under the book come first; the question a few seconds later.
+    await page.clock.runFor(3_000);
+    await expect(box).toHaveCount(0);
+    await expect(page.getByTestId("preview-end-actions")).toBeVisible();
+    await page.clock.runFor(7_000);
     await expect(box).toBeVisible();
     // The sticky buy bar stays fully usable under it.
     const bar = await page.getByTestId("sticky-buy").boundingBox();
@@ -431,8 +448,23 @@ test.describe("¿Qué te frena? (one-tap question after 45 s on the preview)", (
     // Once per story and device.
     await page.reload();
     await section(page).waitFor();
-    await page.clock.runFor(60_000);
+    await toBookEnd(page);
+    await page.clock.runFor(12_000);
     await expect(box).toHaveCount(0);
+  });
+
+  test("\"No se parece\" opens the look sheet right away", async ({ page }) => {
+    await mockApi(page, { withPlan: true });
+    await page.route(`**/api/stories/${STORY_ID}/feedback`, (route) => route.fulfill({ json: { ok: true } }));
+    await page.clock.install();
+    await page.goto(`/es/create/${STORY_ID}/preview`);
+    await section(page).waitFor();
+    await toBookEnd(page);
+    await page.clock.runFor(10_000);
+    const box = page.getByTestId("preview-feedback");
+    await box.getByRole("button", { name: /No se parece/ }).click();
+    await expect(box).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 
   test("a pay click cancels the question", async ({ page }) => {
@@ -441,7 +473,44 @@ test.describe("¿Qué te frena? (one-tap question after 45 s on the preview)", (
     await page.goto(`/es/create/${STORY_ID}/preview`);
     await section(page).waitFor();
     await page.getByTestId("checkout-cta").click();
-    await page.clock.runFor(60_000);
+    // The pay click opens the consent sheet; the parent closes it and keeps reading.
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await toBookEnd(page);
+    await page.clock.runFor(12_000);
     await expect(page.getByTestId("preview-feedback")).toHaveCount(0);
+  });
+
+  test("desktop: leaving through the top asks at once", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockApi(page, { withPlan: true });
+    await page.route(`**/api/stories/${STORY_ID}/feedback`, (route) => route.fulfill({ json: { ok: true } }));
+    await page.clock.install();
+    await page.goto(`/es/create/${STORY_ID}/preview`);
+    await section(page).waitFor();
+    const box = page.getByTestId("preview-feedback");
+    await page.clock.runFor(30_000);
+    await expect(box).toHaveCount(0);
+    await page.evaluate(() => document.dispatchEvent(new MouseEvent("mouseout", { clientY: -1, bubbles: true })));
+    await page.clock.runFor(500);
+    await expect(box).toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/es-desktop-feedback-exit.png` });
+  });
+
+  test("end of the book: adjust the look or save it by email", async ({ page }) => {
+    await mockApi(page, { withPlan: true });
+    await page.clock.install();
+    await page.goto(`/es/create/${STORY_ID}/preview`);
+    await section(page).waitFor();
+    const actions = page.getByTestId("preview-end-actions");
+    await expect(actions).toHaveCount(0);
+    await toBookEnd(page);
+    await expect(actions).toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/es-mobile-end-actions.png` });
+    await page.getByTestId("end-save-email").click();
+    await expect(page.locator("#send-preview-email input[type=email]")).toBeFocused();
+    await page.getByTestId("end-adjust-look").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 });

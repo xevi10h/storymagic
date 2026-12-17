@@ -7,32 +7,62 @@ import { PREVIEW_FEEDBACK_DELAY_S, PREVIEW_FEEDBACK_REASONS, type PreviewFeedbac
 const seenKey = (storyId: string) => `meapica_feedback_${storyId}`;
 
 /**
- * "¿Qué te frena?": one optional, one-tap question on the book preview for a parent who has
- * looked at the book for a while without pressing a pay button. Shown once per story and
+ * "¿Qué te frena?": one optional, one-tap question on the book preview, asked once the parent
+ * has reached the end of the book (`atEnd`) or, on desktop, moves the pointer out through the
+ * top of the window (leaving), never while they are still reading. Shown once per story and
  * device, never while `paused` (reveal, edit sheets, consent sheet, checkout in progress) and
  * never after a pay click (`suppressed`). Sits above the phone's sticky buy bar and never
  * covers a buy button. Answers: POST /api/stories/{id}/feedback (preview_feedback table).
  */
-export default function PreviewFeedback({ storyId, name, paused, suppressed }: { storyId: string; name: string; paused: boolean; suppressed: boolean }) {
+export default function PreviewFeedback({
+  storyId,
+  name,
+  paused,
+  suppressed,
+  atEnd,
+  onLikeness,
+}: {
+  storyId: string;
+  name: string;
+  paused: boolean;
+  suppressed: boolean;
+  atEnd: boolean;
+  /** "No se parece": offer the fix right away (the look sheet). */
+  onLikeness?: () => void;
+}) {
   const t = useTranslations("crear.preview.feedback");
   const locale = useLocale();
   const [stage, setStage] = useState<"waiting" | "asking" | "thanks" | "closed">("waiting");
+  /** The pointer left through the top of the window (desktop exit intent). */
+  const [leaving, setLeaving] = useState(false);
 
-  // Visible seconds on the page (a hidden tab or a paused screen does not count).
   useEffect(() => {
-    if (stage !== "waiting" || suppressed) return;
+    if (stage !== "waiting" || suppressed || leaving) return;
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget && e.clientY <= 0) setLeaving(true);
+    };
+    document.addEventListener("mouseout", onOut);
+    return () => document.removeEventListener("mouseout", onOut);
+  }, [stage, suppressed, leaving]);
+
+  // The trigger, then the delay (a hidden tab or a paused screen does not count).
+  useEffect(() => {
+    if (stage !== "waiting" || suppressed || !(atEnd || leaving)) return;
     try {
       if (localStorage.getItem(seenKey(storyId))) return;
     } catch {
       // storage blocked: the question may show again on a reload, never twice per visit
     }
-    let seconds = 0;
+    // Leaving: ask now (they are about to go). At the end: let the buttons under the book be seen first.
+    const delayMs = leaving ? 0 : PREVIEW_FEEDBACK_DELAY_S * 1000;
+    const step = leaving ? 50 : 1000;
+    let ticks = 0;
     const tick = setInterval(() => {
       if (paused || document.visibilityState === "hidden") return;
-      if (++seconds >= PREVIEW_FEEDBACK_DELAY_S) setStage("asking");
-    }, 1000);
+      if (++ticks * step >= delayMs) setStage("asking");
+    }, step);
     return () => clearInterval(tick);
-  }, [stage, suppressed, paused, storyId]);
+  }, [stage, suppressed, paused, storyId, atEnd, leaving]);
 
   const remember = () => {
     try {
@@ -52,7 +82,10 @@ export default function PreviewFeedback({ storyId, name, paused, suppressed }: {
 
   const answer = (reason: PreviewFeedbackReason) => {
     remember();
-    setStage("thanks");
+    if (reason === "likeness" && onLikeness) {
+      setStage("closed");
+      onLikeness();
+    } else setStage("thanks");
     // Best effort: an unsent answer must never get in the parent's way.
     void fetch(`/api/stories/${storyId}/feedback`, {
       method: "POST",

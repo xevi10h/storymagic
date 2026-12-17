@@ -4,7 +4,7 @@
 // scene position, never by "illustration ready".
 import assert from "node:assert/strict";
 import type { BookPage } from "../components/book-viewer/types";
-import { toPreviewPages } from "./book-pages";
+import { chaptersToPaint, toPreviewPages } from "./book-pages";
 import { withTeaserEnd } from "./preview-teaser";
 
 const art = (n: number) => `story/scene-${n}.png`;
@@ -41,32 +41,34 @@ pages.push(
 
 const preview = toPreviewPages(pages);
 const scenes = preview.filter((p): p is Extract<BookPage, { type: "scene" }> => p.type === "scene");
-assert.equal(preview.length, 3 + 24, "header + 24 scene pages");
-assert.equal(preview[preview.length - 1].type, "scene", "nothing after the last scene");
+// Owner decision 2026-12-17: the preview ends on the last free scene (scene 3 here is a panorama, 2 pages).
+assert.equal(preview.length, 3 + 6, "header + the 6 pages of the 3 free scenes");
+assert.equal(preview[preview.length - 1].type, "scene", "nothing after the last free scene");
+assert.deepEqual([...new Set(scenes.map((p) => p.scene.sceneNumber))], [1, 2, 3], "only the free scenes");
 assert.ok(!preview.some((p) => p.type === "final" || p.type === "back" || p.type === "colophon"));
-for (const p of scenes) {
-  const free = p.scene.sceneNumber <= 3;
-  assert.equal(p.locked, !free, `scene ${p.scene.sceneNumber} locked`);
-  if (!free) assert.equal(p.imageUrl, null, `scene ${p.scene.sceneNumber} art must not leave`);
-  assert.equal(p.scene.text, `Text ${p.scene.sceneNumber}`, "every scene keeps its text");
-}
+for (const p of scenes) assert.equal(p.locked, false, `scene ${p.scene.sceneNumber} is free`);
 const shownArt = new Set(preview.flatMap((p) => (p.type === "scene" && p.imageUrl ? [p.imageUrl] : [])));
 assert.deepEqual([...shownArt].sort(), [art(1), art(2), art(3)].sort(), "only the free scenes' art");
 assert.ok(!JSON.stringify(preview).includes(art(17)), "no locked secondary illustration");
 assert.ok(pages.every((p) => p.type !== "scene" || !p.locked), "input not mutated");
 
 const order = { title: "T", characterName: "Lucía", coverUrl: null, format: "softcover" as const, priceFrom: "34,90 €" };
-const full = withTeaserEnd(preview, { characterName: "Lucía", order });
-assert.equal(full.length, 29, "complete desktop spreads");
-const paint = full[27];
+const chapters = chaptersToPaint(pages);
+assert.deepEqual(chapters.map((c) => c.sceneNumber), [4, 5, 6, 7, 8, 9, 10, 11, 12]);
+assert.equal(chapters[0].title, "Chapter 4");
+const full = withTeaserEnd(preview, { characterName: "Lucía", chapters, order });
+assert.equal(full.length, 11, "complete desktop spreads (cover alone, then 5 pairs)");
+const paint = full[9];
 assert.equal(paint.type, "teaser_paint");
-assert.equal(full[28].type, "teaser_order");
+assert.equal(full[10].type, "teaser_order");
 if (paint.type === "teaser_paint") {
   assert.deepEqual(paint.chapters.map((c) => c.sceneNumber), [4, 5, 6, 7, 8, 9, 10, 11, 12]);
   assert.equal(paint.imageUrl, art(3), "backdrop = last art seen");
 }
 // Outdated preview (cannot be bought): no order page.
-assert.equal(withTeaserEnd(preview, { characterName: "Lucía" }).length, 28);
+assert.equal(withTeaserEnd(preview, { characterName: "Lucía", chapters }).length, 10);
+// A book whose 3 free scenes are everything: no "to paint" page.
+assert.equal(withTeaserEnd(preview, { characterName: "Lucía", chapters: [], order }).length, 10);
 // Malformed story without scenes: header only, no teaser.
 assert.equal(toPreviewPages(pages.slice(0, 3)).length, 3);
 

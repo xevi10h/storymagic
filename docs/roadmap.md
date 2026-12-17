@@ -65,7 +65,7 @@ Shipped for the Christmas / Reyes 2026 campaign after the SEO audit of 2026-11-1
   the guarantee extends to the regular 7-10 business-day promise outside the season.
 - [ ] Stripe Dashboard › Payment methods: switch off Bancontact, EPS, MB WAY and Satispay (irrelevant in Spain, they lengthen
   the phone checkout). The CLI key cannot write that setting.
-- [ ] Read the "¿Qué te frena?" answers once ~30 are in (`preview_feedback`), then decide the order-screen redesign.
+- [ ] Read the "¿Qué te frena?" answers once ~30 are in (`preview_feedback`), then decide the order-screen redesign. Since 2026-12-17 it asks only at the end of the book / on exit, and the preview stops after scene 3: compare page-flip depth and preview → pay click before/after (22-11 → 17-12 baseline: 306 previews → 86 pay clicks).
 - [ ] Owner: PostHog personal API key (phx_) to `~/.config/meapica/posthog_key` so session replays and `create_step` can be read.
 - [ ] Vercel Web Analytics was disabled on 2026-11-13 (cancels 2026-11-20): steps 1–2 are unmeasured until it is back.
 - [ ] Meta "pack-reyes-v2": 121 € → 102 previews → 0 sales (20 Oct – 16 Nov). Owner decision pending: pause.
@@ -120,8 +120,8 @@ the parent's choices, the companion or the fantasy world. Built (not deployed): 
 docs/generation-pipeline.md › Book Plan), the text of all 12 scenes readable before ordering with a locked art placeholder for
 scenes 4–12 (docs/user-experience.md › Su libro), optional "¿Dónde vive?" on screen 1 (no city → home and street, no invented town).
 - [ ] After deploy: read the funnel 7 and 14 days later (`preview_shown` → `checkout_started` → paid) against the 189 → 2 baseline.
-- [ ] Copy sweep beyond the purchase flow: landing / SEO / FAQ lines still say "ves la portada y las primeras escenas" (true, but
-  undersells "lees toda la historia"); `docs/ads/creatives/static-preview-*` headline can now say the whole story is readable.
+- [ ] Ads: since 2026-12-17 the preview shows only the start of the story (scenes 1–3). Never claim "lees toda la historia" in ads;
+  check the live Meta/Google ads for "See the whole book before you pay" (`docs/ads/creative-pack.md`) and say "Ves su libro antes de pagar" instead.
 - [ ] Consider measuring whether parents reach the last scene of the preview (a `preview_read_to` event on the page index).
 
 ## Order step conversion (2026-11-09)

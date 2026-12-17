@@ -1168,7 +1168,7 @@
       "statusCoverReady": "Portada lista. Ahora, las primeras páginas…",
       "statusScenes": "Portada lista · {done} de {total} ilustraciones",
       "statusScenesNoCover": "{done} de {total} ilustraciones · la portada, en camino",
-      "statusReady": "Ya puedes leer toda la historia, con la portada y {shown} de sus {total} escenas pintadas.",
+      "statusReady": "Ya puedes leer el principio de su historia, con la portada y {shown} de sus {total} escenas pintadas.",
       "paintingCover": "Pintando la portada",
       "progressLabel": "Progreso de la vista previa",
       "scenesLabel": "Ilustraciones de la vista previa",
@@ -1190,7 +1190,7 @@
       "moreScenesShort": "en el libro",
       "moreScenesLabel": "{n} escenas más en el libro completo",
       "introLead": "Son las primeras ilustraciones.",
-      "introNote": "La historia completa ya está escrita y puedes leerla entera. El libro impreso lleva {total} escenas pintadas, la ficha de héroe y el mapa de su mundo, todo en alta calidad para imprimir.",
+      "introNote": "La historia completa ya está escrita. El libro impreso lleva {total} escenas pintadas, la ficha de héroe y el mapa de su mundo, todo en alta calidad para imprimir.",
       "readyTitleFull": "¡El libro {deName} está listo!",
       "statusReadyFull": "Ya puedes abrirlo."
     },
@@ -1259,7 +1259,7 @@
       "rotateHint": "Gira el móvil para ver la doble página",
       "zoomPage": "Ampliar",
       "templateUnavailable": "Esta edición de temporada ya no se puede pedir y no se ha hecho ningún cargo. Puedes crear un cuento nuevo en cualquiera de los otros mundos.",
-      "previewIntro": "Ya puedes leer toda la historia. {shown} de {total} escenas están pintadas; las demás las pintamos al pedir el libro.",
+      "previewIntro": "Lee el principio de su historia. {shown} de {total} escenas ya están pintadas; las demás las pintamos al pedir el libro.",
       "feedback": {
         "title": "¿Qué te frena para pedirlo?",
         "hint": "Un toque y listo. Nos ayuda a mejorar.",
@@ -1484,6 +1484,8 @@
       "hardcoverGap": "Solo {diff} más que la blanda",
       "freeShipping": "Envío gratis",
       "pdfIncluded": "PDF incluido",
+      "endAdjustLook": "¿No se parece a {name}? Ajústalo",
+      "endSaveEmail": "Guárdalo: te lo enviamos por email",
       "pdfInstant": "Solo digital, sin libro impreso",
       "pdfOnly": "¿Solo el PDF? {price} IVA incluido",
       "extraCopy": "Otro ejemplar para los abuelos",
@@ -1527,7 +1529,7 @@
         },
         "changes": {
           "q": "¿Puedo cambiar algo?",
-          "a": "Sí, antes de pedirlo: el título, la dedicatoria y su aspecto. Aquí puedes leer toda la historia; las 9 ilustraciones que faltan las pintamos al pedirlo, con el mismo estilo y el mismo personaje."
+          "a": "Sí, antes de pedirlo: el título, la dedicatoria y su aspecto. Aquí ves el principio de la historia; las 9 escenas que faltan las pintamos al pedirlo, con el mismo estilo y el mismo personaje."
         },
         "returns": {
           "q": "¿Y si llega tarde o con algún problema?",
@@ -3242,7 +3244,7 @@
     "view": {
       "metaTitle": "El libro {deName} · Vista previa",
       "badge": "Vista previa compartida",
-      "intro": "Un adelanto del cuento personalizado {deName}: toda la historia y sus primeras ilustraciones.",
+      "intro": "Un adelanto del cuento personalizado {deName}: el principio de la historia y sus primeras ilustraciones.",
       "restTitle": "Las ilustraciones que faltan se pintan para el libro",
       "restBody": "Alguien que quiere mucho a {name} está preparando este libro. ¿Quieres uno así para otro niño o niña? Con su nombre, su aspecto y su aventura, listo en unos minutos.",
       "createCta": "Crea el tuyo",
