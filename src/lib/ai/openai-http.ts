@@ -210,6 +210,8 @@ export interface StructuredCallOptions<T> {
   schema: z.ZodType<T>;
   reasoningEffort?: ReasoningEffort;
   timeoutMs?: number;
+  /** Retry a timeout / 429 / 5xx once (default true). Off where a hard time budget applies. */
+  retry?: boolean;
   maxCompletionTokens?: number;
   /** Log label */
   label?: string;
@@ -316,7 +318,7 @@ export async function callOpenAIStructured<T>(opts: StructuredCallOptions<T>): P
     } catch (err) {
       lastError = err;
       const network = isNetworkError(err);
-      const limit = network ? MAX_NETWORK_ATTEMPTS : isTimeout(err) || err instanceof RetryableHttpError ? MAX_ATTEMPTS : 1;
+      const limit = opts.retry === false ? 1 : network ? MAX_NETWORK_ATTEMPTS : isTimeout(err) || err instanceof RetryableHttpError ? MAX_ATTEMPTS : 1;
       if (attempt >= limit) break;
       const wait = network ? 2000 * 2 ** (attempt - 1) : 3000 * attempt;
       console.warn(`[LLM] ${label} attempt ${attempt}/${limit} failed: ${err instanceof Error ? err.message : err}. Retrying in ${wait / 1000}s...`);

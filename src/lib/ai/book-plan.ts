@@ -33,6 +33,7 @@ import { buildCharacterVisualDescription } from "./character-description";
 import { castLabel, worldLabel } from "./entity-label";
 import { applyFixedCast, fixedCastPrompt } from "./template-cast";
 import { callOpenAIStructured, type LLMUsage, type ReasoningEffort } from "./openai-http";
+import { judgeStoryCoherence, type CoherenceIssue } from "./story-coherence";
 import type { StoryInput, GeneratedStory, GeneratedScene, ArchitectOutput } from "./story-generator";
 import type { CastMember, VisualCast, WorldAsset } from "./visual-assets";
 import type { ShotFrame, ShotList, ShotSpec } from "./scene-screenplay";
@@ -45,7 +46,26 @@ export const BOOK_PLAN_REASONING = (process.env.OPENAI_BOOK_PLAN_REASONING || "l
 /** Rewrites only the scenes that failed a deterministic check. Same model by default so the voice matches. */
 export const BOOK_REPAIR_MODEL = process.env.OPENAI_BOOK_REPAIR_MODEL || BOOK_PLAN_MODEL;
 export const BOOK_REPAIR_REASONING = (process.env.OPENAI_BOOK_REPAIR_REASONING || "low") as ReasoningEffort;
+/**
+ * A repair round that must fix story coherence (refrain truth, broken sentences,
+ * things used before they are introduced) rewrites across pages, not inside one
+ * slot's word count: "low" is not enough for that (2026-12-29, Nicasio case,
+ * gpt-5.5). Rounds with only deterministic issues keep BOOK_REPAIR_REASONING.
+ */
+export const BOOK_COHERENCE_REPAIR_REASONING = (process.env.OPENAI_BOOK_COHERENCE_REPAIR_REASONING || "medium") as ReasoningEffort;
 const MAX_REPAIR_ROUNDS = 2;
+/**
+ * The coherence gate runs inside POST /api/stories/[id]/generate (maxDuration
+ * 300 s; the plan alone takes 50–125 s). It starts only before these marks
+ * (ms since the plan started) so the route keeps time to reconcile and save.
+ * Past them the plan ships with the deterministic checks only (logged).
+ */
+const COHERENCE_JUDGE_DEADLINE_MS = 160_000;
+const COHERENCE_REPAIR_DEADLINE_MS = 190_000;
+/** Every call after the draft (judge, repairs) must END before this mark: its timeout is the time left, with no retry. */
+const PLAN_BUDGET_MS = 230_000;
+/** Below this much time left, a repair round is not started. */
+const MIN_REPAIR_MS = 20_000;
 
 // ── Layout facts (mirror src/lib/pdf/layout.ts SCENE_LAYOUTS) ────────────────
 
@@ -194,7 +214,11 @@ const WorldSchema = z.object({
 const BasePlanSchema = z.object({
   title: z.string().describe("Book title in the book language. Evocative, personal, max ~7 words."),
   alternateTitles: z.array(z.string()).min(2).max(3),
-  refrain: z.string().describe('The repeated line or motif phrase, in the book language, exactly as it appears in the text ("" only if the mode does not use one).'),
+  // Why the truth clause (2026-12-29, Nicasio case, gpt-5.5): the contract asked
+  // for a line on 5+ pages and only its COUNT was checked, so an action line
+  // ("¡lo intento otra vez!") was printed on pages where nothing had been tried.
+  // The coherence gate now checks each page that carries it.
+  refrain: z.string().describe('The repeated line or motif phrase, in the book language, exactly as it appears in the text ("" only if the mode does not use one). Its words must be true on every page that carries it.'),
   setupPayoff: z.object({
     detail: z.string().describe("English. The concrete object or action planted early that matters at the climax."),
     setupScene: z.number().int().min(1).max(SCENE_COUNT),
@@ -230,9 +254,22 @@ export interface BookPlan extends BookPlanDraft {
   /** Final dedication to print (verbatim when the parent wrote it). */
   dedicationText: string;
   model: string;
+  /**
+   * How the text was reached, saved with the plan (generated_text.bookPlan.audit)
+   * so a complaint can be traced to the draft or to a repair. Before 2026-12-29
+   * nothing was kept and the Nicasio case could not be traced (Vercel logs expire).
+   */
+  audit?: {
+    draftScenes: { sceneNumber: number; title: string; text: string }[];
+    draftRefrain: string;
+    repairs: BookPlanRepairLog[];
+    coherence: { pass: boolean; issues: CoherenceIssue[] } | null;
+    remaining: PlanViolation[];
+  };
 }
 
 const RepairSchema = z.object({
+  refrain: z.string().describe('The new refrain, word for word as now printed, only if you changed it; "" to keep it.'),
   scenes: z.array(
     z.object({
       sceneNumber: z.number().int().min(1).max(SCENE_COUNT),
@@ -350,11 +387,42 @@ const TEMPLATE_TONES: Record<string, NarrativeTone> = {
   },
 };
 
+// ── Template moral in the book language ─────────────────────────────────────
+//
+// Why (2026-12-29, Nicasio case, gpt-5.5): the moral reached the prompt only in
+// English ("Mistakes are the best inventions waiting to happen") and the refrain
+// books say it on slot 10 under a 14-word sentence limit, so the model printed a
+// word-for-word calque: "Los errores traen inventos esperando". Each moral is now
+// given as a native sentence per book language; unknown templates fall back to
+// create-store's English `moral`.
+const TEMPLATE_MORALS: Record<string, { es: string; ca: string; en: string; fr: string }> = {
+  space: { es: "La curiosidad te lleva lejos.", ca: "La curiositat et porta lluny.", en: "Curiosity takes you far.", fr: "La curiosité t'emmène loin." },
+  forest: { es: "Cuidar nuestro mundo importa.", ca: "Tenir cura del nostre món és important.", en: "Taking care of our world matters.", fr: "Prendre soin de notre monde, c'est important." },
+  superhero: { es: "El verdadero poder es la bondad.", ca: "El veritable poder és la bondat.", en: "True power is kindness.", fr: "Le vrai pouvoir, c'est la gentillesse." },
+  pirates: { es: "Los mejores tesoros son los amigos.", ca: "Els millors tresors són els amics.", en: "The best treasures are friends.", fr: "Les plus beaux trésors, ce sont les amis." },
+  chef: { es: "Crear con tus manos es magia.", ca: "Crear amb les teves mans és màgia.", en: "Creating with your hands is magic.", fr: "Créer avec ses mains, c'est magique." },
+  dinosaurs: { es: "Ser valiente es ayudar a quien es diferente.", ca: "Ser valent és ajudar qui és diferent.", en: "Bravery means helping those who are different from you.", fr: "Être courageux, c'est aider ceux qui sont différents." },
+  castle: { es: "La imaginación es el mayor poder de todos.", ca: "La imaginació és el poder més gran de tots.", en: "Imagination is the greatest power of all.", fr: "L'imagination est le plus grand des pouvoirs." },
+  safari: { es: "Todos los seres, grandes o pequeños, importan.", ca: "Tots els éssers, grans o petits, importen.", en: "Every creature, big or small, matters.", fr: "Chaque créature, grande ou petite, compte." },
+  inventor: { es: "Equivocarse también es inventar.", ca: "Equivocar-se també és inventar.", en: "Mistakes are inventions waiting to happen.", fr: "Se tromper, c'est aussi inventer." },
+  candy: { es: "Lo más dulce de la vida se comparte con los amigos.", ca: "El més dolç de la vida es comparteix amb els amics.", en: "The sweetest things in life are shared with friends.", fr: "Les choses les plus douces de la vie se partagent entre amis." },
+  christmas: { es: "Hasta la magia más grande necesita a veces una idea pequeña y amable.", ca: "Fins i tot la màgia més gran necessita de vegades una idea petita i amable.", en: "Even the biggest magic sometimes needs a small, kind idea.", fr: "Même la plus grande magie a parfois besoin d'une petite idée gentille." },
+  tio: { es: "Cuidar a quien queremos, con paciencia y cariño, siempre lo trae a casa.", ca: "Tenir cura de qui estimem, amb paciència i escalfor, sempre el porta a casa.", en: "Taking care of those we love, with patience and warmth, always brings them home.", fr: "Prendre soin de ceux qu'on aime, avec patience et tendresse, les ramène toujours à la maison." },
+  reyes: { es: "Ayudar a los demás es el mejor regalo.", ca: "Ajudar els altres és el millor regal.", en: "Helping others is the best present of all.", fr: "Aider les autres, c'est le plus beau des cadeaux." },
+};
+
+/** The template's moral as a sentence in the book language. */
+export function templateMoral(templateId: string, locale: string): string {
+  const m = TEMPLATE_MORALS[templateId];
+  if (m) return m[locale as keyof typeof m] ?? m.es;
+  return getTemplateConfig(templateId)?.moral ?? "Kindness matters";
+}
+
 // ── Mode craft + beat maps ───────────────────────────────────────────────────
 
 const MODE_CRAFT: Record<PlanMode, string> = {
   refrain:
-    "READ-ALOUD REFRAIN BOOK (ages 2–4). An adult reads it aloud to a very young child. Build the whole book on a repeating pattern: a short, musical refrain (put it in `refrain`) returns word for word in at least 6 slots so the child can say it along, and the pattern of each page is recognisable (situation → sound or action → refrain). Short sentences, concrete everyday words, sounds and onomatopoeia, one clear feeling per page named plainly, gentle anticipation instead of suspense. Home → small adventure → home. The lesson may be said simply near the end.",
+    "READ-ALOUD REFRAIN BOOK (ages 2–4). An adult reads it aloud to a very young child. Build the whole book on a repeating pattern: a short, musical refrain (put it in `refrain`) returns word for word in at least 6 slots so the child can say it along, and its words are true on every page that carries it (a chant of sound, rhythm or mood fits any page; a line that states an action fits only where that action happens), and the pattern of each page is recognisable (situation → sound or action → refrain). Short sentences, concrete everyday words, sounds and onomatopoeia, one clear feeling per page named plainly, gentle anticipation instead of suspense. Home → small adventure → home. The lesson may be said simply near the end.",
   picture:
     "PICTURE BOOK (ages 5–6). A warm storyteller voice, short lines of dialogue, cause and effect visible on every page, at most one new word per page made clear by context, a small surprise at each page turn. A motif or recurring phrase helps. The lesson may be named gently once, near the end.",
   chapter:
@@ -375,8 +443,12 @@ const BEATS: Record<PlanMode, string[]> = {
     "A gentle, explicit magical crossing into the magical place; a friendly first encounter.",
     "One warm line: the child and the new friend (or the object they found) together, the wide magical place ahead.",
     "Friendship grows; playing together; joy.",
-    "Exploring together: one wonder of the magical place, shared.",
-    "One line: a small, gentle problem appears.",
+    // Slot 6 is a one-line bridge (3–12 words): it cannot introduce what goes wrong
+    // AND say that it went wrong. The stored refrain books of 2026-12 posed their
+    // problem there from nothing in ~8 of 20 ("Pero el jardín pierde sus colores"),
+    // so slot 5 now shows it first (2026-12-29, coherence eval, gpt-5.5).
+    "Exploring together: one wonder of the magical place, shared. Show here, still fine, the thing the problem will be about (the light, the friend's family, the key…).",
+    "One line: that thing goes wrong — a small, gentle problem.",
     "First try — it does not quite work, and that is fine.",
     "Try again with kindness or a new idea — it works.",
     "One line of celebration.",
@@ -548,7 +620,7 @@ export function buildPlanUserPrompt(input: StoryInput, spec: PlanSpec): string {
         : ""
     }`,
     `THE CHILD\n${child.join("\n")}`,
-    `WORLD\nTemplate: ${input.templateTitle} — ${template?.theme ?? "a magical adventure"}\nMoral (never preached${spec.mode === "refrain" || spec.mode === "picture" ? ", may be said simply once near the end" : ", never stated"}): ${template?.moral ?? "Kindness matters"}\nTone: ${tone.voice}. ${tone.craft}\nEmotional register: ${tone.register}`,
+    `WORLD\nTemplate: ${input.templateTitle} — ${template?.theme ?? "a magical adventure"}\nMoral (in the book language; never preached${spec.mode === "refrain" || spec.mode === "picture" ? ", may be said simply once near the end, in these words or your own" : ", never stated"}): «${templateMoral(input.templateId, locale)}»\nTone: ${tone.voice}. ${tone.craft}\nEmotional register: ${tone.register}`,
     path.length
       ? `STORY PATH (chosen by the parent, in the book language; follow in order)\n${path
           .map((s, i) => `Step ${i + 1} (chapter ${s.chapter})\n  Situation: ${s.situation}\n  Choice: ${s.choice}`)
@@ -569,8 +641,9 @@ export function buildPlanUserPrompt(input: StoryInput, spec: PlanSpec): string {
 // ── Deterministic checks ─────────────────────────────────────────────────────
 
 export interface PlanViolation {
+  /** 0 = the whole book (the repair chooses which pages to change). */
   sceneNumber: number;
-  code: "length" | "print_fit" | "sentence_length" | "gender" | "personal_article" | "refrain" | "title_length";
+  code: "length" | "print_fit" | "sentence_length" | "gender" | "personal_article" | "refrain" | "title_length" | CoherenceIssue["code"];
   message: string;
 }
 
@@ -754,13 +827,15 @@ export function validatePlan(plan: BookPlanDraft, input: StoryInput, spec: PlanS
     if (refrainKey && normalizeForMatch(scene.text).includes(refrainKey)) refrainSlots++;
   }
 
+  // Book-level, not "the first pages without it" (2026-12-29, Nicasio case, gpt-5.5):
+  // forcing the earliest slots bolted an action refrain onto page 1, where it was
+  // false. The repair picks the pages where the words are true, or changes the line.
   if (spec.minRefrainSlots > 0 && refrainSlots < spec.minRefrainSlots) {
-    const missing = plan.scenes
-      .filter((s) => s.type === "scene" && !(refrainKey && normalizeForMatch(s.text).includes(refrainKey)))
-      .slice(0, spec.minRefrainSlots - refrainSlots);
-    for (const s of missing) {
-      violations.push({ sceneNumber: s.sceneNumber, code: "refrain", message: `the refrain «${plan.refrain}» must appear word for word in this page (it appears in ${refrainSlots} of the required ${spec.minRefrainSlots} slots).` });
-    }
+    violations.push({
+      sceneNumber: 0,
+      code: "refrain",
+      message: `the refrain «${plan.refrain}» appears word for word in ${refrainSlots} pages; the book needs at least ${spec.minRefrainSlots}. Add it to pages where its words are true, or change the refrain (return it in \`refrain\`) to a line that is true on every page that carries it and update those pages.`,
+    });
   }
   return violations;
 }
@@ -951,18 +1026,34 @@ function buildRepairPrompt(plan: BookPlanDraft, input: StoryInput, spec: PlanSpe
     .join("\n\n");
   const fixes = [...byScene.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([n, msgs]) => `Slot ${n}:\n${msgs.map((m) => `  - ${m}`).join("\n")}`)
+    .map(([n, msgs]) => `${n === 0 ? "Whole book" : `Slot ${n}`}:\n${msgs.map((m) => `  - ${m}`).join("\n")}`)
     .join("\n");
+  const story = repairScope(violations) === "any";
   return `BOOK LANGUAGE: ${facts.language}. ${facts.notes}
 Protagonist: ${input.childName}, age ${input.age}, grammatical gender ${genderGrammar(input)}.
-${plan.refrain ? `Refrain (must stay word for word): «${plan.refrain}»\n` : ""}
+${plan.refrain ? `Refrain: «${plan.refrain}» (word for word wherever it appears${story ? "; change it only if a problem below asks for it" : ""})\n` : ""}
 MANUSCRIPT
 ${manuscript}
 
 AN AUTOMATIC CHECK FOUND THESE PROBLEMS
 ${fixes}
 
-Rewrite only the listed slots so every problem is solved. Keep the same events, the illustrated moment, the characters' names, and the voice and rhythm of the rest of the book. Return each rewritten slot with its title and full text.`;
+${
+    story
+      ? "Rewrite the slots needed to solve every problem. A page that relies on something never introduced can be fixed on an earlier page (introduce it there) or on the page itself. Keep every slot inside its word budget, keep each slot's illustrated moment true, the characters' names, and the voice and rhythm of the book. Return each rewritten slot with its title and full text; leave the others out."
+      : "Rewrite only the listed slots so every problem is solved. Keep the same events, the illustrated moment, the characters' names, and the voice and rhythm of the rest of the book. Return each rewritten slot with its title and full text."
+  }`;
+}
+
+const STORY_CODES = new Set<PlanViolation["code"]>(["refrain", "refrain_fit", "broken_sentence", "confusing", "book"]);
+
+/**
+ * "flagged": only the listed slots may change (word counts, gender, article).
+ * "any": a story-level problem (refrain truth, something used before it is
+ * introduced) is often fixed on another page, so any slot may be rewritten.
+ */
+function repairScope(violations: PlanViolation[]): "flagged" | "any" {
+  return violations.some((v) => v.sceneNumber === 0 || STORY_CODES.has(v.code)) ? "any" : "flagged";
 }
 
 const REPAIR_SYSTEM = "You are the author of this children's book, revising specific pages after a proofreading pass. You keep the book's voice exactly and change only what is needed.";
@@ -979,6 +1070,22 @@ export interface BookPlanReport {
   costUsd: number;
   initialViolations: PlanViolation[];
   finalViolations: PlanViolation[];
+  /** Text of the first draft, before any repair (to attribute defects to the draft or to repair). */
+  initialScenes: { sceneNumber: number; title: string; text: string }[];
+  /** One entry per repair round: flagged slots, why, which slots were actually rewritten, a changed refrain. */
+  repairs: BookPlanRepairLog[];
+  /** The coherence gate's verdict on the first draft (null: off, skipped for time, or unavailable). */
+  coherence: { model: string; pass: boolean; issues: CoherenceIssue[]; ms: number; costUsd: number } | null;
+}
+
+export interface BookPlanRepairLog {
+  round: number;
+  scope: "flagged" | "any";
+  slots: number[];
+  codes: string[];
+  rewritten: number[];
+  refrain?: string;
+  ms: number;
 }
 
 export interface BookPlanResult {
@@ -1045,6 +1152,157 @@ export function readProgress(partial: unknown, spec: PlanSpec, childName: string
   };
 }
 
+/** Scenes that still print a refrain the repair replaced (the new line must be everywhere the old one was). */
+export function staleRefrainViolations(draft: BookPlanDraft, oldRefrains: string[]): PlanViolation[] {
+  const current = normalizeForMatch(draft.refrain);
+  const out: PlanViolation[] = [];
+  for (const old of oldRefrains) {
+    const key = normalizeForMatch(old);
+    if (!key || key === current) continue;
+    for (const s of draft.scenes) {
+      if (normalizeForMatch(s.text).includes(key)) {
+        out.push({ sceneNumber: s.sceneNumber, code: "refrain", message: `this page still prints the old refrain «${old}»; the refrain is now «${draft.refrain}»: use the new line here, or remove it if its words are not true on this page.` });
+      }
+    }
+  }
+  return out;
+}
+
+export interface RevisedDraft {
+  draft: BookPlanDraft;
+  draftRefrain: string;
+  initialScenes: BookPlanReport["initialScenes"];
+  initialViolations: PlanViolation[];
+  violations: PlanViolation[];
+  repairs: BookPlanRepairLog[];
+  repairMs: number[];
+  coherence: BookPlanReport["coherence"];
+  usage: LLMUsage;
+  costUsd: number;
+}
+
+/**
+ * Draft → (deterministic checks ∥ coherence gate) → repair rounds. Exported so a
+ * stored plan can be replayed through the same step (scripts/story-coherence-eval.mts).
+ * `start` is when the plan call started: the time budget counts from there.
+ */
+export async function reviseBookPlanDraft(
+  initial: BookPlanDraft,
+  input: StoryInput,
+  opts: { start: number; repairModel: string },
+): Promise<RevisedDraft> {
+  const { start, repairModel } = opts;
+  const spec = getPlanSpec(input.age);
+  const locale = input.locale || "es";
+  const left = () => PLAN_BUDGET_MS - (Date.now() - start);
+  let draft = initial;
+  let usage: LLMUsage = { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, reasoningTokens: 0 };
+  let costUsd = 0;
+  const initialScenes = draft.scenes.map((s) => ({ sceneNumber: s.sceneNumber, title: s.title, text: s.text }));
+  const repairs: BookPlanRepairLog[] = [];
+  const repairMs: number[] = [];
+  const oldRefrains: string[] = [];
+
+  // Coherence gate (2026-12-29, Nicasio case, gpt-5.5): the deterministic checks
+  // cannot tell whether a refrain is true on a page, a sentence is a calque, or a
+  // page relies on something never introduced. A text-only judge reads the draft
+  // as the parent will, in parallel with those checks; its findings join the
+  // same repair round. Off with BOOK_COHERENCE_GATE=off. A judge that fails or
+  // starts too late never blocks the book (logged).
+  const judge = async (): Promise<Awaited<ReturnType<typeof judgeStoryCoherence>> | null> => {
+    if (process.env.BOOK_COHERENCE_GATE === "off") return null;
+    if (Date.now() - start > COHERENCE_JUDGE_DEADLINE_MS) {
+      console.warn(`[BookPlan] coherence gate skipped: ${((Date.now() - start) / 1000).toFixed(0)} s already spent`);
+      return null;
+    }
+    try {
+      return await judgeStoryCoherence(
+        { title: draft.title, refrain: draft.refrain, scenes: draft.scenes },
+        { age: input.age, language: getLocaleFacts(locale).language, timeoutMs: Math.min(60_000, left()), retry: false },
+      );
+    } catch (err) {
+      console.warn("[BookPlan] coherence gate unavailable (deterministic checks only):", err instanceof Error ? err.message : err);
+      return null;
+    }
+  };
+  const [initialViolations, judged] = await Promise.all([checkPlan(draft, input, spec), judge()]);
+  let coherence: BookPlanReport["coherence"] = null;
+  if (judged) {
+    usage = addUsage(usage, judged.usage);
+    costUsd += judged.costUsd;
+    coherence = { model: judged.model, pass: judged.pass, issues: judged.issues, ms: judged.elapsedMs, costUsd: judged.costUsd };
+    console.log(`[BookPlan] coherence ${judged.pass ? "pass" : `FAIL (${judged.issues.length})`} in ${(judged.elapsedMs / 1000).toFixed(1)}s`);
+  }
+  let violations: PlanViolation[] = [...initialViolations, ...(judged?.issues ?? [])];
+
+  for (let round = 1; round <= MAX_REPAIR_ROUNDS && violations.length > 0; round++) {
+    if (Date.now() - start > COHERENCE_REPAIR_DEADLINE_MS && repairScope(violations) === "any") {
+      console.warn("[BookPlan] past the coherence repair deadline: repairing deterministic issues only");
+      violations = violations.filter((v) => v.sceneNumber !== 0 && !STORY_CODES.has(v.code));
+      if (!violations.length) break;
+    }
+    if (left() < MIN_REPAIR_MS) {
+      console.warn(`[BookPlan] no time left for repair round ${round} (${Math.round(left() / 1000)} s)`);
+      break;
+    }
+    const scope = repairScope(violations);
+    console.log(`[BookPlan] repair round ${round} (${scope}): ${violations.length} issue(s) in slots [${[...new Set(violations.map((v) => v.sceneNumber))].join(", ")}]`);
+    for (const v of violations) console.log(`  slot ${v.sceneNumber} ${v.code}: ${v.message}`);
+    try {
+      const repair = await callOpenAIStructured({
+        model: repairModel,
+        system: REPAIR_SYSTEM,
+        user: buildRepairPrompt(draft, input, spec, violations),
+        schemaName: "scene_repair",
+        schema: RepairSchema,
+        reasoningEffort: scope === "any" ? BOOK_COHERENCE_REPAIR_REASONING : BOOK_REPAIR_REASONING,
+        timeoutMs: Math.min(180_000, left()),
+        retry: false,
+        maxCompletionTokens: 16_000,
+        label: `book-plan-repair-${round}`,
+      });
+      repairMs.push(repair.elapsedMs);
+      usage = addUsage(usage, repair.usage);
+      costUsd += repair.costUsd ?? 0;
+      const flagged = new Set(violations.map((v) => v.sceneNumber));
+      const fixes = new Map(repair.data.scenes.filter((s) => scope === "any" || flagged.has(s.sceneNumber)).map((s) => [s.sceneNumber, s]));
+      const newRefrain = scope === "any" ? normalizeLocaleText(repair.data.refrain.trim(), locale) : "";
+      const before = draft.scenes;
+      const prevRefrain = draft.refrain;
+      if (newRefrain && newRefrain !== prevRefrain) oldRefrains.push(prevRefrain);
+      draft = {
+        ...draft,
+        refrain: newRefrain || draft.refrain,
+        scenes: draft.scenes.map((s) => {
+          const f = fixes.get(s.sceneNumber);
+          return f && f.text.trim()
+            ? { ...s, title: normalizeLocaleText(f.title.trim() || s.title, locale), text: normalizeLocaleText(f.text.trim(), locale) }
+            : s;
+        }),
+      };
+      repairs.push({
+        round,
+        scope,
+        slots: [...flagged].sort((x, y) => x - y),
+        codes: [...new Set(violations.map((v) => v.code))],
+        rewritten: draft.scenes.filter((s, i) => s.text !== before[i].text).map((s) => s.sceneNumber),
+        ...(newRefrain && newRefrain !== prevRefrain ? { refrain: newRefrain } : {}),
+        ms: repair.elapsedMs,
+      });
+    } catch (err) {
+      console.warn(`[BookPlan] repair round ${round} failed (keeping current text):`, err instanceof Error ? err.message : err);
+      break;
+    }
+    // The judge is not re-run (route time); later rounds fix only what the deterministic checks still find.
+    violations = [...(await checkPlan(draft, input, spec)), ...staleRefrainViolations(draft, oldRefrains)];
+  }
+  if (violations.length) {
+    console.warn(`[BookPlan] ${violations.length} issue(s) remain after repair:`);
+    for (const v of violations) console.warn(`  slot ${v.sceneNumber} ${v.code}: ${v.message}`);
+  }
+  return { draft, draftRefrain: initial.refrain, initialScenes, initialViolations, violations, repairs, repairMs, coherence, usage, costUsd };
+}
+
 export async function generateBookPlan(
   input: StoryInput,
   opts?: {
@@ -1100,50 +1358,12 @@ export async function generateBookPlan(
   let usage = first.usage;
   let costUsd = first.costUsd ?? 0;
   let draft = normalizeDraft(first.data, spec, input.childName, input.locale || "es", input.templateId);
-  const initialViolations = await checkPlan(draft, input, spec);
-  let violations = initialViolations;
-  const repairMs: number[] = [];
-
-  for (let round = 1; round <= MAX_REPAIR_ROUNDS && violations.length > 0; round++) {
-    console.log(`[BookPlan] repair round ${round}: ${violations.length} issue(s) in slots [${[...new Set(violations.map((v) => v.sceneNumber))].join(", ")}]`);
-    for (const v of violations) console.log(`  slot ${v.sceneNumber} ${v.code}: ${v.message}`);
-    try {
-      const repair = await callOpenAIStructured({
-        model: repairModel,
-        system: REPAIR_SYSTEM,
-        user: buildRepairPrompt(draft, input, spec, violations),
-        schemaName: "scene_repair",
-        schema: RepairSchema,
-        reasoningEffort: BOOK_REPAIR_REASONING,
-        timeoutMs: 180_000,
-        maxCompletionTokens: 16_000,
-        label: `book-plan-repair-${round}`,
-      });
-      repairMs.push(repair.elapsedMs);
-      usage = addUsage(usage, repair.usage);
-      costUsd += repair.costUsd ?? 0;
-      const flagged = new Set(violations.map((v) => v.sceneNumber));
-      const fixes = new Map(repair.data.scenes.filter((s) => flagged.has(s.sceneNumber)).map((s) => [s.sceneNumber, s]));
-      draft = {
-        ...draft,
-        scenes: draft.scenes.map((s) => {
-          const f = fixes.get(s.sceneNumber);
-          const locale = input.locale || "es";
-          return f && f.text.trim()
-            ? { ...s, title: normalizeLocaleText(f.title.trim() || s.title, locale), text: normalizeLocaleText(f.text.trim(), locale) }
-            : s;
-        }),
-      };
-    } catch (err) {
-      console.warn(`[BookPlan] repair round ${round} failed (keeping current text):`, err instanceof Error ? err.message : err);
-      break;
-    }
-    violations = await checkPlan(draft, input, spec);
-  }
-  if (violations.length) {
-    console.warn(`[BookPlan] ${violations.length} issue(s) remain after repair:`);
-    for (const v of violations) console.warn(`  slot ${v.sceneNumber} ${v.code}: ${v.message}`);
-  }
+  const revised = await reviseBookPlanDraft(draft, input, { start, repairModel });
+  draft = revised.draft;
+  usage = addUsage(usage, revised.usage);
+  costUsd += revised.costUsd;
+  const { initialViolations, initialScenes, repairs, repairMs, coherence } = revised;
+  const violations = revised.violations;
 
   const dedicationText = parentDedication ?? draft.dedication?.trim() ?? "";
   const plan: BookPlan = {
@@ -1157,12 +1377,13 @@ export async function generateBookPlan(
     dedicationSource: parentDedication ? "parent" : dedicationText ? "generated" : "none",
     dedicationText,
     model: first.model,
+    audit: { draftScenes: initialScenes, draftRefrain: revised.draftRefrain, repairs, coherence: coherence && { pass: coherence.pass, issues: coherence.issues }, remaining: violations },
   };
   const totalMs = Date.now() - start;
   console.log(`[BookPlan] done in ${(totalMs / 1000).toFixed(1)}s ~$${costUsd.toFixed(3)} — "${plan.title}"`);
   return {
     plan,
-    report: { model: first.model, repairModel, planMs: first.elapsedMs, repairMs, totalMs, usage, costUsd, initialViolations, finalViolations: violations },
+    report: { model: first.model, repairModel, planMs: first.elapsedMs, repairMs, totalMs, usage, costUsd, initialViolations, finalViolations: violations, initialScenes, repairs, coherence },
   };
 }
 

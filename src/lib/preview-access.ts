@@ -76,6 +76,18 @@ export function redactGeneratedStory(generated: unknown): Record<string, unknown
   };
 }
 
+/**
+ * Even the owner of a bought book never gets `bookPlan.audit` (draft text, repair
+ * log and the coherence judge's notes, 2026-12-29): it is for us, not the reader.
+ */
+function withoutServerOnly<T extends RedactableStoryRow>(row: T): T {
+  const g = row.generated_text as { bookPlan?: { audit?: unknown } } | null | undefined;
+  if (!g || typeof g !== "object" || !g.bookPlan || typeof g.bookPlan !== "object" || !("audit" in g.bookPlan)) return row;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { audit: _audit, ...bookPlan } = g.bookPlan;
+  return { ...row, generated_text: { ...g, bookPlan } };
+}
+
 export interface RedactableStoryRow {
   generated_text?: unknown;
   story_illustrations?: { scene_number: number; image_url?: string | null; prompt_used?: string | null }[] | null;
@@ -88,7 +100,7 @@ export interface RedactableStoryRow {
  * Call BEFORE signing image refs, so locked scenes are never signed.
  */
 export function redactStoryForViewer<T extends RedactableStoryRow>(row: T, purchased: boolean): T {
-  if (purchased) return row;
+  if (purchased) return withoutServerOnly(row);
   const scenes = (row.generated_text as { scenes?: SceneLike[] } | null | undefined)?.scenes;
   const free = freeSceneNumbers(scenes);
   const out: T = { ...row };

@@ -6,6 +6,14 @@ The roadmap is divided into 6 phases, from foundation to scale. Each phase has c
 
 ---
 
+## Story coherence follow-ups (2026-12-29, Nicasio case, see docs/generation-pipeline.md › Coherence gate)
+
+- [ ] Forest tree text says "el jardín" (fountain / stars "del jardín") while the book is in a forest: 5 of 20 stored refrain books printed a garden from nowhere. Reword the tree in `src/lib/story-trees/forest.ts` (es/ca/en/fr) or name the garden inside the forest.
+- [ ] Judge noise: one call flips ~9 % of identical pages. Before using the gate to BLOCK (not only repair), try two votes or a re-judge of rewritten pages only, and measure on a larger set (n ≥ 30 plans).
+- [ ] Read `generated_text.bookPlan.audit` on the next 50 previews: how often the gate fires, what it rewrites, any repair that made a page worse.
+- [ ] Companions named before they are introduced ("La Tita el mira" with no "una dinosaure petita") are the most frequent remaining finding; consider a cast field "how the text introduces them" checked on their first page.
+- [ ] Customer story 11a5561c (ordered) still has the old text: owner decision whether to regenerate its text before printing.
+
 ## SEO audit 2026-12-01 (Claude SEO plugin, `docs/seo-audit-2026-12-01/ACTION-PLAN.md`)
 
 - Done 01-12: Product JSON-LD carries the Christmas sale price on every page (was home only); seasonal edition cards show the printed delivery cut-off (Nochebuena / Reyes) instead of "hasta el 6 de enero"; gift-voucher button shows "IVA incluido".
