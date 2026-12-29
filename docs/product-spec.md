@@ -27,6 +27,8 @@
 | Pastedowns | First + last page of the Gelato inside file (glued to the boards) and the digital book's endpapers: the Meapica endpaper — theme-tinted light paper with a calm scattered lattice of sparkles, crescent moons, small gold stars and dots (solid inks, no transparency; `EndpaperPage`) |
 | 30 | Colophon + QR to meapica.es (left page alone) |
 
+Per-book print edits (2026-12-29, order 063527f1): an operator can set `stories.generated_text.printOptions` = `{ hideReaderDetails?, hideColophon? }`. `hideReaderDetails` prints p27 with the portrait only (no name, age, city, traits); `hideColophon` prints the endpaper pattern on p30 (no QR, no referral discount). The page count never changes. Only the PDF renderer (`src/lib/pdf/book-template.tsx`) reads it; the web book viewer still shows both pages.
+
 Body type grows with the reader's age band (2-4: 17 pt · 5-6: 15.5 · 7-9: 13 · 10-12: 11.5) and the LLM's word budgets are calibrated to fit at that size (docs/generation-pipeline.md). Young books then GROW their type to fill the page (2-4 up to 24 pt, 5-6 up to 19 pt): one size per book, the largest at which every body block fits (text pages, text under a secondary illustration, panorama text — which must stay on its gradient). Titles, ornaments and bridge text scale along; text blocks sit on the optical centre; centred text is set with balanced lines and no paragraph ends on a lone word. Reference: Júlia (3) prints at 21.5 pt, limited by her 4-line panorama.
 
 ## Narrative Structure (Block-Based, Age-Adaptive)

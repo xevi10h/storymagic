@@ -129,6 +129,22 @@ export interface BookRenderContext {
   up: Caps;
 }
 
+/**
+ * Per-book print edits an operator sets on stories.generated_text.printOptions when a customer
+ * asks for them (2026-12-29, order 063527f1: no reader card text, no QR/discount page). The page
+ * count never changes: a hidden colophon prints the patterned endpaper instead.
+ */
+export interface PrintOptions {
+  /** "About the reader" page keeps the portrait only (no name, age, city, traits). */
+  hideReaderDetails?: boolean;
+  /** Colophon (QR, referral discount) replaced by the endpaper pattern. */
+  hideColophon?: boolean;
+}
+
+function printOptionsOf(input: BookPdfInput): PrintOptions {
+  return (input.story as GeneratedStory & { printOptions?: PrintOptions }).printOptions ?? {};
+}
+
 /** Loads fonts, probes images and plans every page. Shared by all renderers + the validator. */
 export async function prepareBookRender(input: BookPdfInput): Promise<BookRenderContext> {
   await ensurePdfFontsLoaded();
@@ -708,6 +724,8 @@ function AboutReaderPage({ ctx }: { ctx: BookRenderContext }) {
   if (favoriteCompanion) traits.push({ label: up(sanitizePrintText(favoriteCompanion)), icon: "pets" });
   if (futureDream) traits.push({ label: up(sanitizePrintText(futureDream)), icon: "palette" });
 
+  const portraitOnly = printOptionsOf(input).hideReaderDetails === true;
+
   return (
     <BookPage edition={ctx.edition} background="#ffffff">
       {images.portrait ? (
@@ -718,6 +736,8 @@ function AboutReaderPage({ ctx }: { ctx: BookRenderContext }) {
         </View>
       )}
 
+      {!portraitOnly && (
+        <>
       <View style={{ position: "absolute", top: M, left: M, backgroundColor: theme.accent, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 5 }}>
         <Text style={{ fontFamily: FONTS.body, fontSize: 6.5, fontWeight: 700, color: "#ffffff", letterSpacing: 2 }}>{heroLabel.toUpperCase()}</Text>
       </View>
@@ -763,6 +783,8 @@ function AboutReaderPage({ ctx }: { ctx: BookRenderContext }) {
           </View>
         )}
       </View>
+        </>
+      )}
     </BookPage>
   );
 }
@@ -859,6 +881,9 @@ function renderPlannedPage(page: PlannedPage, ctx: BookRenderContext): JSX.Eleme
     case "endpaper":
       return <EndpaperPage key={key} theme={ctx.theme} edition={ctx.edition} offsetX={page.side === "right" ? GEOMETRY.spreadRightOffset : 0} />;
     case "colophon":
+      if (printOptionsOf(ctx.input).hideColophon) {
+        return <EndpaperPage key={key} theme={ctx.theme} edition={ctx.edition} offsetX={page.side === "right" ? GEOMETRY.spreadRightOffset : 0} />;
+      }
       return <ColophonPage key={key} ctx={ctx} />;
   }
 }
