@@ -19,6 +19,12 @@ const DAY_MS = 86_400_000;
 export const DAYS_AFTER_DELIVERY = 4;
 export const PDF_DAYS_AFTER_READY = 5;
 export const REVIEW_CATCH_UP_DAYS = 14;
+/**
+ * Owner decision 2026-12-30: no request goes out until the Reyes presents are opened (many books were
+ * delivered in December but the child sees them on 6 January). Orders due meanwhile are sent afterwards,
+ * inside the catch-up window. One-off: a yearly hold longer than the window would drop requests.
+ */
+export const REVIEW_HOLD = { from: Date.parse("2026-12-30T00:00:00+01:00"), until: Date.parse("2027-01-08T00:00:00+01:00") };
 
 export interface ReviewOrderRow {
   id: string;
@@ -53,7 +59,8 @@ export type ReviewSkipReason =
   | "suppressed"
   | "not_delivered"
   | "too_early"
-  | "too_late";
+  | "too_late"
+  | "held";
 
 export type ReviewDecision = { send: true; dueAt: number } | { send: false; reason: ReviewSkipReason };
 
@@ -99,6 +106,7 @@ export function reviewRequestDecision(
   if (dueAt === null) return { send: false, reason: "not_delivered" };
   if (opts.now < dueAt) return { send: false, reason: "too_early" };
   if (opts.now > dueAt + REVIEW_CATCH_UP_DAYS * DAY_MS) return { send: false, reason: "too_late" };
+  if (opts.now >= REVIEW_HOLD.from && opts.now < REVIEW_HOLD.until) return { send: false, reason: "held" };
   return { send: true, dueAt };
 }
 

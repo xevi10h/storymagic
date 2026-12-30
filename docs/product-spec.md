@@ -608,7 +608,8 @@ Reviews live on our own site (owner decision 2026-10-19), with an optional Trust
 - **Request:** ONE email per order (es / ca / en / fr, story locale), sent by the daily cron `/api/cron/review-requests`:
   printed books 4 days after Gelato reports `delivered` (or, if it never does, `shipped` + carrier transit max from
   `product-facts.ts` as calendar days + 4); PDF orders 5 days after the book_ready email (before the 7-day PDF → papel
-  offer). Only while the due date is at most 14 days old. Never for refunded, disputed, cancelled orders, orders with a
+  offer). Only while the due date is at most 14 days old. Held from 30 Dec 2026 to 7 Jan 2027 (`REVIEW_HOLD`, owner
+  2026-12-30): the Reyes presents are not opened yet; what falls due meanwhile goes out from 8 Jan. Never for refunded, disputed, cancelled orders, orders with a
   print problem, follow-on offer orders (extra copy / PDF upgrade), anonymised orders, buyers who ticked the checkout
   opt-out ("No quiero recibir ofertas…", whose note now also mentions review requests) or suppressed addresses. Kicker
   "Tu opinión", seller identity, why we write and an unsubscribe link + List-Unsubscribe headers. Rules:

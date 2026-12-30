@@ -103,6 +103,12 @@ assert.equal(reason(decide(printed({ marketing_opt_out: true }), due)), "opted_o
 assert.equal(reason(decide(printed({ marketing_opt_out: null }), due)), "send", "ordered before the opt-out existed: asked");
 assert.equal(reason(decide(printed(), due, { suppressed: true })), "suppressed");
 
+// Reyes hold 2026-27: a book delivered on 28 Dec waits on 1 Jan and is asked on 8 Jan.
+const reyes = printed({ shipped_at: "2026-12-21T09:00:00Z", delivered_at: "2026-12-28T09:50:00Z" });
+assert.equal(reason(decide(reyes, Date.parse("2027-01-01T10:00:00Z"))), "held");
+assert.equal(reason(decide(reyes, Date.parse("2027-01-07T22:59:59Z"))), "held");
+assert.equal(reason(decide(reyes, Date.parse("2027-01-08T10:00:00Z"))), "send");
+
 // ── Input + publish rule ─────────────────────────────────────────────────────
 const ok = (raw) => {
   const r = parseReviewInput(raw);
